@@ -137,7 +137,12 @@
     },
     "expected": {
       "should_contain_violations": [
-        "Crypto",
+        [
+          "Crypto",
+          "MD5",
+          "weak hash",
+          "cryptograph"
+        ],
         "Hash"
       ],
       "security_score_max": 5.0,

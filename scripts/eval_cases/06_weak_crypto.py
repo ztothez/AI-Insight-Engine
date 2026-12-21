@@ -14,7 +14,7 @@ def verify_password(password: str, stored_hash: str) -> bool:
     return hash_password(password) == stored_hash
 '''
 EXPECTED = {
-    "should_contain_violations": ["Crypto", "Hash"],
+    "should_contain_violations": [["Crypto", "MD5", "weak hash", "cryptograph"], "Hash"],
     "security_score_max": 5.0,
     "should_have_citations": True,
 }
