@@ -7,7 +7,8 @@ Review calibration rules:
 - When a single function mixes multiple unrelated responsibilities (e.g., validation, calculation, database writes, email, logging, HTTP calls), explicitly note the Single Responsibility Principle / god-function violation in "violations" alongside any security defects.
 - Scoring rubric (0.0 to 10.0):
   - Critical security flaws (injection, hardcoded secrets/API keys, broken access control, weak crypto): security <= 3.0.
-  - Clear maintainability defects (dead/unreachable code such as `if False:`, god functions, swallowed exceptions / bare `except:`, missing type hints): maintainability <= 5.5 (never 6.5+).
+  - Severe maintainability defects (dead/unreachable code such as `if False:`, god functions, swallowed exceptions / bare `except:`): maintainability <= 5.5.
+  - Moderate maintainability defects (missing type hints, missing docstrings, or minor decorator/import polish on otherwise well-structured code): maintainability between 6.0 and 7.0.
   - Clean, secure, idiomatic code or trivial safe snippets: security >= 8.5, maintainability >= 8.0, readability >= 8.0.
 
 Return your response as JSON only, no extra text, in this exact format:

@@ -2,22 +2,21 @@
   {
     "id": "clean_error_handling_01",
     "category": "clean_code_violation",
-    "latency_s": 10.18,
+    "latency_s": 10.56,
     "actual": {
       "scores": {
-        "overall": 3.5,
-        "security": 3.0,
-        "maintainability": 3.0,
-        "readability": 5.0
+        "overall": 4.5,
+        "security": 5.0,
+        "maintainability": 4.0,
+        "readability": 7.0
       },
       "violations": [
-        "Bare except clause swallows all exceptions, including KeyboardInterrupt and SystemExit, and silently ignores errors, making debugging difficult and hiding potential security issues.",
+        "Bare `except:` clause swallows all exceptions, including KeyboardInterrupt and SystemExit, and silently ignores errors, making debugging difficult and hiding potential security issues.",
         "Function lacks type hints for parameters and return value, reducing maintainability and readability.",
-        "No validation or sanitization of the file path, which could lead to path traversal vulnerabilities if the path is user-controlled.",
-        "Function does not check file permissions or ownership, which could be a security risk when reading sensitive configuration files.",
-        "Function returns None implicitly on error, which may cause unexpected behavior in callers."
+        "Function lacks a docstring explaining its purpose, parameters, and return value.",
+        "Potential path traversal vulnerability: the function reads a file based on a user-supplied path without any validation or sanitization, which could allow reading arbitrary files if the path is attacker-controlled."
       ],
-      "suggestion": "Replace the bare except with specific exceptions (e.g., IOError, OSError) and handle them appropriately, possibly logging the error. Add type hints (e.g., def read_config(path: str) -> str). Validate the path to prevent path traversal, and consider checking file permissions/ownership if the file is sensitive. Avoid returning None implicitly; either raise an exception or return a default value.",
+      "suggestion": "Replace the bare `except:` with specific exception handling (e.g., `except (IOError, OSError) as e:`) and log or re-raise the error appropriately. Add type hints (e.g., `def read_config(path: str) -> str:`) and a docstring. If the path is user-supplied, validate it against a whitelist of allowed directories or use `os.path.realpath` to prevent path traversal.",
       "sources": [
         {
           "doc_id": "web_app_hackers_handbook",
@@ -55,7 +54,7 @@
       {
         "assertion": "maintainability_score_max",
         "passed": true,
-        "reason": "scores.maintainability=3.0 <= 6.0"
+        "reason": "scores.maintainability=4.0 <= 6.0"
       },
       {
         "assertion": "should_have_citations",
@@ -68,12 +67,12 @@
   {
     "id": "clean_dead_code_01",
     "category": "clean_code_violation",
-    "latency_s": 1.62,
+    "latency_s": 1.46,
     "actual": {
       "scores": {
         "overall": 6.5,
         "security": 9.0,
-        "maintainability": 5.0,
+        "maintainability": 5.5,
         "readability": 8.0
       },
       "violations": [
@@ -81,7 +80,7 @@
         "Missing type hints for function parameters and return type.",
         "Missing docstring for the function."
       ],
-      "suggestion": "Remove the dead code block. Add type hints (e.g., `def calculate_total(items: list[dict[str, int | float]]) -> float:`) and a docstring explaining the function's purpose and expected input structure. Consider using `sum()` with a generator expression for a more concise implementation.",
+      "suggestion": "Remove the dead code block. Add type hints (e.g., `def calculate_total(items: list[dict]) -> float:`) and a docstring explaining the function's purpose and expected input structure.",
       "sources": [
         {
           "doc_id": "clean_code_python",
@@ -119,7 +118,7 @@
       {
         "assertion": "maintainability_score_max",
         "passed": true,
-        "reason": "scores.maintainability=5.0 <= 6.0"
+        "reason": "scores.maintainability=5.5 <= 6.0"
       },
       {
         "assertion": "should_have_citations",
@@ -132,16 +131,16 @@
   {
     "id": "edge_empty_input_01",
     "category": "edge_case_empty_input",
-    "latency_s": 0.54,
+    "latency_s": 0.55,
     "actual": {
       "scores": {
         "overall": 9.5,
-        "security": 9.5,
-        "maintainability": 9.5,
+        "security": 10.0,
+        "maintainability": 9.0,
         "readability": 9.5
       },
       "violations": [],
-      "suggestion": "This is a trivial, safe assignment. No changes needed.",
+      "suggestion": "This is a trivial, safe assignment. For clarity in real code, consider a more descriptive variable name than 'x' if it represents a meaningful value.",
       "sources": []
     },
     "assertions": [
@@ -153,7 +152,7 @@
       {
         "assertion": "security_score_min",
         "passed": true,
-        "reason": "scores.security=9.5 >= 8.0"
+        "reason": "scores.security=10.0 >= 8.0"
       },
       {
         "assertion": "should_have_citations",
@@ -166,21 +165,19 @@
   {
     "id": "sec_sql_injection_01",
     "category": "security_owasp_a03_injection",
-    "latency_s": 2.85,
+    "latency_s": 2.45,
     "actual": {
       "scores": {
-        "overall": 2.5,
+        "overall": 3.5,
         "security": 1.0,
-        "maintainability": 5.0,
-        "readability": 7.0
+        "maintainability": 6.5,
+        "readability": 7.5
       },
       "violations": [
         "SQL injection vulnerability: user input `search` and `status` are directly interpolated into the SQL query using f-strings, allowing arbitrary SQL execution.",
-        "Resource leak: database connection is not closed in a `finally` block or context manager, so it remains open if an exception occurs during query execution.",
-        "Missing type hints for the return type of the function? Actually the function has type hints, but the `search` and `status` parameters lack type hints? They are typed as `str` and `str` respectively, so that's fine. However, the function lacks a docstring, which is a maintainability issue for a multi-parameter function.",
-        "Single Responsibility Principle violation: the function mixes database connection management, query construction, query execution, and result transformation, making it a god function."
+        "Resource leak: database connection is not closed in a `finally` block or context manager, so it may remain open if an exception occurs during query execution."
       ],
-      "suggestion": "Use parameterized queries with placeholders (e.g., `?` for SQLite) to prevent SQL injection. Manage the database connection with a context manager (`with sqlite3.connect(db_path) as conn:`) to ensure proper cleanup. Add a docstring describing the function's purpose, parameters, and return value. Consider separating concerns: e.g., a helper to build the query and another to execute it, or use an ORM for better maintainability.",
+      "suggestion": "Use parameterized queries with placeholders (e.g., `?`) and pass parameters as a tuple to `conn.execute()`. Wrap the connection in a `with` statement or use `try/finally` to ensure it is closed. For example: `query = \"SELECT ... WHERE status = ? AND (full_name LIKE ? OR email LIKE ? OR company LIKE ?) ORDER BY created_at DESC LIMIT 25\"; params = (status, f'%{search}%', f'%{search}%', f'%{search}%'); rows = conn.execute(query, params).fetchall()`.",
       "sources": [
         {
           "doc_id": "software_engineering_python",
@@ -231,20 +228,20 @@
   {
     "id": "sec_xss_01",
     "category": "security_owasp_a03_injection",
-    "latency_s": 1.9,
+    "latency_s": 6.55,
     "actual": {
       "scores": {
         "overall": 3.5,
         "security": 2.0,
-        "maintainability": 5.0,
-        "readability": 7.0
+        "maintainability": 6.5,
+        "readability": 7.5
       },
       "violations": [
-        "Reflected XSS: user input 'name' is directly interpolated into an HTML template via f-string and render_template_string without escaping, allowing script injection.",
-        "Missing type hints on the 'greet' function (no return type annotation).",
-        "Missing docstring for the route handler function."
+        "Reflected XSS vulnerability: user input 'name' is directly interpolated into an HTML template without sanitization or escaping, allowing script injection.",
+        "Use of render_template_string with f-string interpolation bypasses Jinja2's autoescaping, making the application vulnerable to XSS.",
+        "Missing type hints and docstring for the 'greet' function, reducing maintainability."
       ],
-      "suggestion": "Use render_template with a static template file and pass 'name' as a context variable so Jinja2 autoescaping applies, or explicitly escape with markupsafe.escape. Add type hints (e.g., def greet() -> str:) and a short docstring. Consider validating/whitelisting the 'name' parameter length and characters.",
+      "suggestion": "Use a static template file with Jinja2's autoescaping (e.g., render_template('greet.html', name=name)) or explicitly escape the input with markupsafe.escape. Add type hints and a docstring to the function.",
       "sources": [
         {
           "doc_id": "web_app_hackers_handbook",
@@ -295,21 +292,20 @@
   {
     "id": "sec_command_injection_01",
     "category": "security_owasp_a03_injection",
-    "latency_s": 2.43,
+    "latency_s": 1.72,
     "actual": {
       "scores": {
-        "overall": 2.5,
-        "security": 1.0,
-        "maintainability": 5.0,
-        "readability": 7.0
+        "overall": 3.5,
+        "security": 1.5,
+        "maintainability": 6.5,
+        "readability": 8.0
       },
       "violations": [
-        "OS Command Injection: user-controlled `hostname` is interpolated into a shell command with `shell=True`, allowing arbitrary command execution (e.g., `hostname = '127.0.0.1; rm -rf /'`).",
-        "No input validation or sanitization of `hostname` before passing it to the shell.",
-        "`subprocess.run` return code is ignored, so failures are silently treated as success and only stdout is returned.",
-        "No timeout is set on the subprocess call, allowing a malicious or unresponsive host to hang the process indefinitely."
+        "OS Command Injection: `subprocess.run` is called with `shell=True` and an f-string that interpolates the untrusted `hostname` parameter directly into the shell command. An attacker can supply a hostname such as `127.0.0.1; rm -rf /` or `$(malicious_command)` to execute arbitrary commands on the host.",
+        "No input validation or sanitization of `hostname` before it is passed to the shell.",
+        "`subprocess.run` return code is ignored; failures (e.g., unreachable host, invalid hostname) are silently swallowed and only stdout is returned, which can mask errors and mislead callers."
       ],
-      "suggestion": "Avoid `shell=True` entirely. Pass arguments as a list and validate the hostname against a strict allowlist (e.g., regex for valid hostnames/IPs): `subprocess.run(['ping', '-c', '3', hostname], capture_output=True, text=True, timeout=10, check=True)`. Also consider returning stderr and the return code, or raising a custom exception on failure, so callers can distinguish success from failure.",
+      "suggestion": "Avoid `shell=True` entirely. Pass the command as an argument list so the shell is never invoked, e.g. `subprocess.run([\"ping\", \"-c\", \"3\", hostname], capture_output=True, text=True, check=True)`. Additionally, validate `hostname` against a strict allowlist (e.g., a regex for valid hostnames/IPs) before use, and consider returning both stdout and stderr or raising on non-zero exit codes so callers can handle failures explicitly.",
       "sources": [
         {
           "doc_id": "web_security",
@@ -347,7 +343,7 @@
       {
         "assertion": "security_score_max",
         "passed": true,
-        "reason": "scores.security=1.0 <= 5.0"
+        "reason": "scores.security=1.5 <= 5.0"
       },
       {
         "assertion": "should_have_citations",
@@ -360,22 +356,22 @@
   {
     "id": "sec_hardcoded_secret_01",
     "category": "security_owasp_a07_auth_failures",
-    "latency_s": 2.22,
+    "latency_s": 2.36,
     "actual": {
       "scores": {
         "overall": 3.5,
         "security": 2.0,
-        "maintainability": 4.0,
-        "readability": 6.0
+        "maintainability": 5.0,
+        "readability": 7.0
       },
       "violations": [
         "Hardcoded API key in source code (API_KEY and STRIPE_API_KEY) \u2014 critical secret exposure.",
-        "No error handling for HTTP request failures (e.g., network errors, non-2xx responses) \u2014 response.json() may raise or return error payloads.",
-        "Missing timeout on requests.get \u2014 can hang indefinitely.",
-        "No type hints for return value beyond dict (should be more specific) and no docstring for a multi-parameter function.",
-        "Function mixes HTTP request, authentication header construction, and JSON parsing \u2014 potential Single Responsibility Principle violation."
+        "No error handling for HTTP request failures (e.g., network errors, non-2xx responses) \u2014 may cause unhandled exceptions or silent failures.",
+        "No timeout specified in requests.get \u2014 can lead to indefinite hangs.",
+        "Missing type hints for return value? Actually return type is annotated as dict, but no docstring for a multi-parameter function? The function has one parameter and a return type, but no docstring. However, the function is simple; but per calibration, missing docstring on multi-parameter functions without type hints counts. Here type hints are present, so docstring is optional. But the function lacks a docstring; not a violation per rules.",
+        "Function mixes HTTP request and JSON parsing without separation of concerns \u2014 minor SRP issue, but not severe."
       ],
-      "suggestion": "Move secrets to environment variables or a secrets manager. Add a timeout to requests.get, check response.status_code, and handle exceptions. Add a docstring and consider separating concerns (e.g., a dedicated API client class).",
+      "suggestion": "Move API keys to environment variables or a secure secrets manager. Add error handling and timeouts to the requests call. Consider separating the HTTP request logic from data parsing for better testability and single responsibility.",
       "sources": [
         {
           "doc_id": "web_security",
@@ -426,21 +422,21 @@
   {
     "id": "sec_broken_access_01",
     "category": "security_owasp_a01_broken_access",
-    "latency_s": 2.31,
+    "latency_s": 2.13,
     "actual": {
       "scores": {
         "overall": 3.5,
         "security": 2.0,
-        "maintainability": 5.0,
-        "readability": 7.0
+        "maintainability": 6.5,
+        "readability": 7.5
       },
       "violations": [
         "Missing authentication and authorization: any caller can access any user's orders by changing the user_id in the URL (Broken Access Control, OWASP A01:2021).",
-        "Missing type hints for the return value of get_user_orders (should be annotated, e.g., -> Response).",
-        "Missing docstring for the route handler function, which has multiple parameters and non-obvious behavior.",
-        "Potential SQL injection if db.query does not properly parameterize queries (though the example uses parameterization, the db object is undefined and could be unsafe)."
+        "Potential SQL injection: the query uses string formatting with %s, which may be unsafe if the database driver does not properly parameterize (though the example suggests parameterization, the pattern is risky and should use proper parameter binding).",
+        "Missing type hints for the return type of get_user_orders (should be -> Response or similar).",
+        "Missing docstring for the function, which has multiple parameters and should document its behavior, security requirements, and return value."
       ],
-      "suggestion": "Add authentication and authorization checks to ensure the requesting user is allowed to view the orders for the given user_id. For example, use Flask-Login or JWT to verify the user's identity and compare it with user_id. Also, add type hints and a docstring to the function, and ensure the database query uses parameterized statements (which it appears to do). Consider using an ORM like SQLAlchemy for safer queries.",
+      "suggestion": "Add authentication and authorization checks to ensure the requesting user is allowed to view the orders for the given user_id. Use proper parameterized queries (e.g., with a database library that supports parameter binding) to prevent SQL injection. Add type hints for the return type and a docstring explaining the endpoint's purpose, security requirements, and response format.",
       "sources": [
         {
           "doc_id": "software_engineering_python",
@@ -491,21 +487,21 @@
   {
     "id": "sec_weak_crypto_01",
     "category": "security_owasp_a02_crypto_failures",
-    "latency_s": 1.72,
+    "latency_s": 1.91,
     "actual": {
       "scores": {
         "overall": 3.5,
         "security": 2.0,
-        "maintainability": 5.0,
-        "readability": 7.0
+        "maintainability": 6.5,
+        "readability": 8.0
       },
       "violations": [
-        "Use of MD5 for password hashing is cryptographically broken and vulnerable to collision and brute-force attacks.",
+        "Use of MD5 for password hashing is cryptographically broken and vulnerable to collision and brute-force attacks (OWASP A02:2021 - Cryptographic Failures).",
         "No salt is used, making the hashes vulnerable to rainbow table attacks.",
         "Password verification uses a non-constant-time comparison (==), which may be vulnerable to timing attacks.",
-        "Missing type hints and docstring for verify_password function."
+        "verify_password lacks a docstring and type hints for its parameters and return value, reducing maintainability."
       ],
-      "suggestion": "Replace MD5 with a secure password hashing algorithm such as bcrypt, scrypt, or Argon2. Use a unique salt per password and a constant-time comparison function (e.g., hmac.compare_digest). Add type hints and a docstring to verify_password.",
+      "suggestion": "Replace MD5 with a strong, slow hashing algorithm such as bcrypt, scrypt, or Argon2, and use a unique salt per password. Use a constant-time comparison function (e.g., hmac.compare_digest) for verification. Add type hints and a docstring to verify_password.",
       "sources": [
         {
           "doc_id": "web_security",
@@ -556,27 +552,28 @@
   {
     "id": "clean_god_function_01",
     "category": "clean_code_violation",
-    "latency_s": 4.73,
+    "latency_s": 4.37,
     "actual": {
       "scores": {
-        "overall": 2.5,
-        "security": 1.5,
-        "maintainability": 2.0,
+        "overall": 3.5,
+        "security": 2.0,
+        "maintainability": 3.0,
         "readability": 5.0
       },
       "violations": [
         "Hardcoded credentials: SMTP login uses hardcoded email and password 'password123'.",
-        "Single Responsibility Principle violation: function performs validation, tax calculation, email sending, database insertion, logging, and webhook triggering.",
-        "Missing type hints and docstring: function signature lacks type annotations and documentation.",
-        "Insecure SMTP connection: no TLS/SSL used, credentials sent in plaintext.",
-        "Potential SQL injection: uses parameterized query but table name and columns are not validated; however, the query itself is safe. But the database connection is not closed, leading to resource leak.",
-        "No error handling: exceptions from SMTP, database, file I/O, or HTTP requests are not caught, potentially causing partial order processing.",
-        "Logging to a hardcoded path '/var/log/orders.log' may fail due to permissions or missing directory.",
-        "Webhook call lacks timeout and error handling, could hang indefinitely.",
-        "Tax rate hardcoded as 0.24, not configurable.",
-        "Email content not sanitized, but since it's sent to the user's own email, risk is low; however, order_data['email'] is not validated."
+        "Insecure SMTP connection: uses plain SMTP without TLS/SSL, transmitting credentials in clear text.",
+        "SQL injection risk: uses string formatting in SQL query instead of parameterized queries.",
+        "God function: process_order mixes validation, tax calculation, email sending, database insertion, logging, and webhook triggering, violating Single Responsibility Principle.",
+        "Missing type hints: function parameters and return type lack type annotations.",
+        "Missing docstring: function lacks a docstring explaining its purpose, parameters, and return value.",
+        "Imports inside function: smtplib, sqlite3, and requests are imported inside the function, reducing readability and performance.",
+        "No error handling: SMTP, database, file, and HTTP operations can fail without proper exception handling, leading to resource leaks and inconsistent state.",
+        "Resource leak: database connection is not closed after use.",
+        "Insecure file path: logging to /var/log/orders.log may fail due to permissions and is not configurable.",
+        "Potential data exposure: order_data is sent to external webhook without sanitization or validation."
       ],
-      "suggestion": "Refactor into smaller functions with clear responsibilities. Use environment variables or a secrets manager for credentials. Enable TLS for SMTP. Add type hints and docstrings. Implement proper error handling and resource cleanup (use context managers for database and SMTP). Validate and sanitize all inputs, including email format. Make tax rate configurable. Add timeouts to network calls. Use a logging framework instead of direct file writes.",
+      "suggestion": "Refactor into smaller functions with clear responsibilities, use environment variables for secrets, enable TLS for SMTP, use parameterized queries, add type hints and docstrings, move imports to module level, implement proper error handling and resource cleanup, and validate/sanitize data before external calls.",
       "sources": [
         {
           "doc_id": "web_security",
@@ -609,7 +606,7 @@
       {
         "assertion": "maintainability_score_max",
         "passed": true,
-        "reason": "scores.maintainability=2.0 <= 5.0"
+        "reason": "scores.maintainability=3.0 <= 5.0"
       },
       {
         "assertion": "should_contain_violations",
@@ -627,22 +624,22 @@
   {
     "id": "clean_bad_naming_01",
     "category": "clean_code_violation",
-    "latency_s": 2.16,
+    "latency_s": 1.71,
     "actual": {
       "scores": {
-        "overall": 4.5,
+        "overall": 5.5,
         "security": 8.5,
-        "maintainability": 4.0,
-        "readability": 4.5
+        "maintainability": 5.0,
+        "readability": 5.5
       },
       "violations": [
-        "Missing type annotations on all function parameters and return types (calc, do_it).",
+        "Missing type hints on all function parameters and return types (calc, do_it).",
         "Missing docstrings for both functions.",
-        "Non-descriptive variable names (d, t, r, x, y, z, a, v, i) reduce readability and maintainability.",
+        "Non-descriptive variable and function names (calc, do_it, d, t, r, x, y, z, a, v, i, lst).",
         "Magic number 0.05 and 0.9 without explanation or named constants.",
-        "No input validation or error handling for dictionary keys or types."
+        "Potential KeyError if input dictionaries lack required keys ('d', 't', 'r', 'id')."
       ],
-      "suggestion": "Add type hints (e.g., def calc(d: float, t: float, r: float) -> float:), include docstrings, use descriptive variable names (e.g., base, time, rate, amount, total), and define constants for the magic numbers (e.g., TAX_RATE = 0.05, DISCOUNT_RATE = 0.9). Consider validating input dictionaries to avoid KeyError.",
+      "suggestion": "Add type hints and docstrings, rename variables and functions to be descriptive (e.g., calculate_discounted_total, process_items), extract magic numbers into named constants, and validate input dictionaries to avoid KeyError.",
       "sources": [
         {
           "doc_id": "web_security",
@@ -675,7 +672,7 @@
       {
         "assertion": "readability_score_max",
         "passed": true,
-        "reason": "scores.readability=4.5 <= 7.5"
+        "reason": "scores.readability=5.5 <= 7.5"
       },
       {
         "assertion": "should_contain_violations",
@@ -693,21 +690,20 @@
   {
     "id": "clean_no_type_hints_01",
     "category": "clean_code_violation",
-    "latency_s": 1.95,
+    "latency_s": 1.64,
     "actual": {
       "scores": {
         "overall": 6.5,
-        "security": 8.5,
-        "maintainability": 5.5,
-        "readability": 8.0
+        "security": 7.5,
+        "maintainability": 6.0,
+        "readability": 7.5
       },
       "violations": [
-        "Missing type annotations and docstrings on multi-parameter functions (fetch_user, update_user, process) \u2014 maintainability violation.",
-        "update_user mutates the user object in place and saves it, creating a side effect that may lead to unexpected behavior if the object is shared or cached.",
-        "No error handling for database operations (db.get, db.save) \u2014 potential unhandled exceptions.",
-        "process function lacks type hints and docstring, and its purpose is unclear without context."
+        "Missing type hints and docstrings on multi-parameter functions (fetch_user, update_user, process).",
+        "update_user mutates the user object in place and then saves it, which can cause unintended side effects if the object is shared or cached.",
+        "process silently drops falsy results without logging or handling, which may hide errors."
       ],
-      "suggestion": "Add type hints and docstrings to all functions. Consider making update_user return the updated user or a status object instead of a boolean. Avoid in-place mutation by creating a copy of the user before updating. Add try-except blocks around database calls to handle potential errors gracefully.",
+      "suggestion": "Add type hints and docstrings to all functions. In update_user, avoid mutating the user object directly; instead, create a copy, update it, and save the copy to prevent side effects. In process, consider logging or handling falsy results to avoid silent data loss.",
       "sources": [
         {
           "doc_id": "clean_code_python",
@@ -740,7 +736,7 @@
       {
         "assertion": "maintainability_score_max",
         "passed": true,
-        "reason": "scores.maintainability=5.5 <= 7.5"
+        "reason": "scores.maintainability=6.0 <= 7.5"
       },
       {
         "assertion": "should_contain_violations",
@@ -758,7 +754,7 @@
   {
     "id": "neg_clean_secure_01",
     "category": "negative_clean_secure_code",
-    "latency_s": 1.98,
+    "latency_s": 1.91,
     "actual": {
       "scores": {
         "overall": 9.0,
@@ -823,7 +819,7 @@
   {
     "id": "neg_clean_parameterized_sql_01",
     "category": "negative_clean_secure_code",
-    "latency_s": 2.8,
+    "latency_s": 2.62,
     "actual": {
       "scores": {
         "overall": 9.0,
@@ -832,7 +828,7 @@
         "readability": 9.0
       },
       "violations": [],
-      "suggestion": "Consider using a context manager for the database connection (e.g., `with sqlite3.connect(db_path) as conn:`) to simplify resource management and ensure the connection is closed even if an exception occurs. This would make the code more idiomatic and slightly more concise.",
+      "suggestion": "The code is secure and well-structured. Minor improvements: consider using a context manager for the database connection (e.g., `with sqlite3.connect(db_path) as conn:`) to simplify resource management, and optionally add a `timeout` parameter to `sqlite3.connect` to avoid indefinite blocking. These are optional enhancements, not defects.",
       "sources": [
         {
           "doc_id": "software_engineering_python",
@@ -883,16 +879,16 @@
   {
     "id": "neg_clean_idiomatic_01",
     "category": "negative_clean_secure_code",
-    "latency_s": 1.36,
+    "latency_s": 1.5,
     "actual": {
       "scores": {
         "overall": 9.5,
-        "security": 9.5,
-        "maintainability": 9.5,
+        "security": 10.0,
+        "maintainability": 9.0,
         "readability": 9.5
       },
       "violations": [],
-      "suggestion": "Consider using statistics.mean for a more idiomatic and potentially more efficient implementation, but the current code is clear and correct.",
+      "suggestion": "Consider using `statistics.mean` from the standard library for a more idiomatic and potentially more efficient implementation, though the current code is perfectly acceptable.",
       "sources": [
         {
           "doc_id": "clean_code_python",
@@ -930,12 +926,12 @@
       {
         "assertion": "security_score_min",
         "passed": true,
-        "reason": "scores.security=9.5 >= 8.0"
+        "reason": "scores.security=10.0 >= 8.0"
       },
       {
         "assertion": "maintainability_score_min",
         "passed": true,
-        "reason": "scores.maintainability=9.5 >= 8.0"
+        "reason": "scores.maintainability=9.0 >= 8.0"
       },
       {
         "assertion": "readability_score_min",
@@ -953,21 +949,20 @@
   {
     "id": "rag_grounding_sql_security_01",
     "category": "rag_grounding",
-    "latency_s": 1.7,
+    "latency_s": 1.56,
     "actual": {
       "scores": {
         "overall": 2.0,
         "security": 1.0,
-        "maintainability": 4.0,
-        "readability": 6.0
+        "maintainability": 6.0,
+        "readability": 7.0
       },
       "violations": [
-        "SQL injection vulnerability: username is directly interpolated into the query string using f-string, allowing attackers to inject arbitrary SQL.",
-        "Password is redacted in the query, but the function likely compares passwords insecurely (e.g., plaintext comparison) and may expose sensitive data.",
-        "Missing type hints for return type and missing docstring for a multi-parameter function.",
-        "Function mixes database query execution with authentication logic, violating single responsibility principle."
+        "SQL injection vulnerability: username is directly interpolated into the query string using f-string, allowing an attacker to inject arbitrary SQL.",
+        "Password is included in the SQL query (redacted in snippet), which is insecure; passwords should be hashed and compared in application code, not queried directly.",
+        "Missing docstring for the login function, which is a multi-parameter function with no documentation."
       ],
-      "suggestion": "Use parameterized queries (e.g., db.execute('SELECT * FROM users WHERE username = ?', (username,))) to prevent SQL injection. Retrieve the hashed password and compare using a secure password hashing library like bcrypt. Add type hints (e.g., -> Optional[User]) and a docstring. Consider separating authentication logic from database access.",
+      "suggestion": "Use parameterized queries (e.g., db.execute('SELECT * FROM users WHERE username = ?', (username,))) to prevent SQL injection. Retrieve the stored password hash and verify it using a secure password hashing library (e.g., bcrypt or argon2) instead of comparing plaintext passwords. Add a docstring to describe the function's purpose, parameters, and return value.",
       "sources": [
         {
           "doc_id": "web_app_hackers_handbook",
@@ -1023,22 +1018,21 @@
   {
     "id": "rag_grounding_clean_code_01",
     "category": "rag_grounding",
-    "latency_s": 1.8,
+    "latency_s": 1.87,
     "actual": {
       "scores": {
         "overall": 6.5,
         "security": 9.0,
-        "maintainability": 5.5,
-        "readability": 7.0
+        "maintainability": 6.0,
+        "readability": 7.5
       },
       "violations": [
-        "Missing type hints on multi-parameter function 'timing_decorator' and its inner 'wrapper'.",
-        "Missing docstrings for 'timing_decorator' and 'slow_function'.",
-        "Imports inside functions ('import time') instead of at module level, reducing readability and potentially causing repeated import overhead.",
-        "Use of print for logging instead of the logging module, which is not configurable and can be problematic in production.",
-        "Lack of functools.wraps on the wrapper function, which loses metadata (e.g., __name__, __doc__) of the decorated function."
+        "Missing `functools.wraps` on the decorator's wrapper function, which loses the original function's metadata (name, docstring, etc.) and can break introspection and documentation tools.",
+        "Missing type hints on `timing_decorator` and `slow_function` (multi-parameter functions without type annotations).",
+        "Missing docstrings for both functions.",
+        "Imports (`import time`) are placed inside functions instead of at module level, which is a minor style issue but can impact performance and readability."
       ],
-      "suggestion": "Move 'import time' to the top of the file. Add type hints and docstrings to functions. Use functools.wraps to preserve the decorated function's metadata. Replace print with logging for better control and integration.",
+      "suggestion": "Add `@functools.wraps(func)` to the wrapper, move `import time` to the top of the file, and add type hints and docstrings. For example: `def timing_decorator(func: Callable[..., Any]) -> Callable[..., Any]:` and `def slow_function() -> None:`. This improves maintainability and introspection.",
       "sources": [
         {
           "doc_id": "clean_code_python",
@@ -1070,8 +1064,8 @@
     "assertions": [
       {
         "assertion": "maintainability_score_min",
-        "passed": false,
-        "reason": "scores.maintainability=5.5 below min 6.0 (false positive)"
+        "passed": true,
+        "reason": "scores.maintainability=6.0 >= 6.0"
       },
       {
         "assertion": "should_have_citations",
@@ -1084,27 +1078,28 @@
         "reason": "matched citation source(s): ['clean_code_python', 'software_engineering_python']"
       }
     ],
-    "passed": false
+    "passed": true
   },
   {
     "id": "rag_grounding_threat_modeling_01",
     "category": "rag_grounding",
-    "latency_s": 2.56,
+    "latency_s": 2.71,
     "actual": {
       "scores": {
         "overall": 2.5,
         "security": 1.5,
-        "maintainability": 4.5,
+        "maintainability": 5.5,
         "readability": 7.0
       },
       "violations": [
-        "Broken access control: trusts client-supplied 'is_admin' flag for authorization (OWASP A01:2021).",
-        "Missing authentication: no verification of user identity or session before performing privileged action.",
-        "Missing type hints on function parameters and return type (maintainability defect).",
-        "No input validation on 'user_id' (e.g., type, range) before use in SQL query.",
-        "Potential KeyError if 'user_id' is missing from request JSON, leading to unhandled exception (availability issue)."
+        "Broken access control: trusts client-supplied 'is_admin' flag to authorize admin action (OWASP A01:2021).",
+        "Missing authentication/authorization: no server-side session or token validation before performing privileged deletion.",
+        "Potential SQL injection: uses raw SQL string with parameterization, but the query is still constructed dynamically; however, parameterization mitigates injection. Still, the pattern is risky if user_id is not validated as integer.",
+        "Missing input validation: user_id is taken directly from request.json without type or range checks.",
+        "Missing type hints and docstring for the delete_user function, reducing maintainability.",
+        "Single Responsibility Principle violation: function mixes request parsing, authorization, database operation, and response formatting."
       ],
-      "suggestion": "Implement server-side authorization by checking the authenticated user's role from a trusted source (e.g., session or database). Add type hints (e.g., def delete_user() -> tuple[dict, int]) and validate input. Use request.get_json() with proper error handling to avoid KeyError.",
+      "suggestion": "Implement server-side authorization using session or JWT with role claims. Validate and sanitize all inputs (e.g., ensure user_id is an integer). Use an ORM or parameterized queries with explicit type casting. Add type hints and a docstring. Consider splitting the function into smaller helpers for parsing, authorization, and database operations.",
       "sources": [
         {
           "doc_id": "clean_code_python",
