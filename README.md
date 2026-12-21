@@ -30,7 +30,7 @@ The system accepts Python code snippets and returns structured feedback on secur
 **Still intentionally marked as demo / portfolio project**
 
 - Long-term agent memory (persisted per user) not yet implemented
-- Live deployment URL should be added here after the first successful Render deploy
+- Currently run locally via Docker Compose (no longer hosted on Render)
 
 ## What the project does
 
@@ -362,11 +362,7 @@ For Render:
 - Store the Render deploy hook in GitHub Actions as `RENDER_DEPLOY_HOOK_URL`
 - Store the live Render URL in GitHub Actions as `RENDER_URL`
 
-After deployment, add the live URL here:
-
-```text
-Live demo: TODO - add Render URL
-```
+> **Hosting status:** The project is currently run locally via Docker Compose and is no longer hosted on Render. The CI workflow retains optional Render deploy-hook support if re-deployed.
 
 ## Design decisions
 
