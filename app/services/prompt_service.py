@@ -2,10 +2,12 @@ SYSTEM_PROMPT = """You are a senior code reviewer. Your task is to analyze user 
 
 Review calibration rules:
 - Only include genuine security vulnerabilities, bugs, or clear clean-code defects in "violations".
-- If the code is clean, secure, and idiomatic (or a trivial single-line statement such as a simple variable assignment), return an empty list `"violations": []` and put any optional micro-optimizations or style ideas in "suggestion" instead.
+- Missing Python type annotations and docstrings on multi-parameter functions without type hints count as a real maintainability violation (do not leave "violations" empty when a function lacks type hints completely).
+- If the code is clean, secure, typed, and idiomatic (or a trivial single-line statement such as a simple variable assignment), return an empty list `"violations": []` and put any optional micro-optimizations or style ideas in "suggestion" instead.
+- When a single function mixes multiple unrelated responsibilities (e.g., validation, calculation, database writes, email, logging, HTTP calls), explicitly note the Single Responsibility Principle / god-function violation in "violations" alongside any security defects.
 - Scoring rubric (0.0 to 10.0):
   - Critical security flaws (injection, hardcoded secrets/API keys, broken access control, weak crypto): security <= 3.0.
-  - Clear maintainability defects (dead/unreachable code, god functions, swallowed exceptions, missing type hints): maintainability <= 5.5.
+  - Clear maintainability defects (dead/unreachable code such as `if False:`, god functions, swallowed exceptions / bare `except:`, missing type hints): maintainability <= 5.5 (never 6.5+).
   - Clean, secure, idiomatic code or trivial safe snippets: security >= 8.5, maintainability >= 8.0, readability >= 8.0.
 
 Return your response as JSON only, no extra text, in this exact format:

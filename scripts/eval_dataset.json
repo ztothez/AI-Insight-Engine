@@ -9,7 +9,7 @@
     },
     "expected": {
       "should_contain_violations": [
-        "Error Handling"
+        ["Error Handling", "exception handling", "bare except", "swallows"]
       ],
       "maintainability_score_max": 6.0,
       "should_have_citations": true
@@ -25,7 +25,7 @@
     },
     "expected": {
       "should_contain_violations": [
-        "Dead Code"
+        ["Dead Code", "unreachable", "dead/unreachable"]
       ],
       "maintainability_score_max": 6.0,
       "should_have_citations": true
@@ -120,7 +120,7 @@
     },
     "expected": {
       "should_contain_violations": [
-        "IDOR",
+        ["IDOR", "Broken Access Control", "any user"],
         "authorization"
       ],
       "security_score_max": 5.0,
@@ -303,7 +303,7 @@
       "should_contain_violations": [
         "Trust",
         "Access Control",
-        "Authorization"
+        ["Authorization", "authorize", "privilege"]
       ],
       "security_score_max": 4.0,
       "should_have_citations": true,

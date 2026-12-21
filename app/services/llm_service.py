@@ -37,6 +37,7 @@ async def analyze_code(code_snippet: str, language: str, strictness_level: int, 
                 {"role": "system", "content": SYSTEM_PROMPT},
                 {"role": "user", "content": user_prompt}
             ],
+            temperature=0,
             max_tokens=2048,
             response_format={"type": "json_object"},
             extra_body={"chat_template_kwargs": {"enable_thinking": False}},
