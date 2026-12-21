@@ -10,12 +10,19 @@ from app.schemas.analyze import LLMAnalysisResult, CitationSource
 from app.core.output_filter import filter_hallucinated_violations
 from app.core.pii_redactor import redact
 
+def _is_trivial_snippet(code_snippet: str) -> bool:
+    stripped = code_snippet.strip()
+    return len(stripped) < 20 and "\n" not in stripped and "(" not in stripped
+
+
 async def analyze_code(code_snippet: str, language: str, strictness_level: int, db: AsyncSession) -> tuple[dict, list]:
-    # STEP 1: Retrieve relevant knowledge-base context for the submitted code.
-    context_chunks = await retrieve(code_snippet, db)
+    # STEP 1: Retrieve relevant knowledge-base context for non-trivial snippets.
+    if _is_trivial_snippet(code_snippet):
+        context_chunks = []
+    else:
+        context_chunks = await retrieve(code_snippet, db)
     context = "\n\n".join([chunk.text for chunk in context_chunks])
     code_snippet = redact(code_snippet)
-    user_prompt = build_user_prompt(code_snippet, language, strictness_level, context)
 
     # STEP 2: Build an analysis prompt grounded in the retrieved context.
     user_prompt = build_user_prompt(code_snippet, language, strictness_level, context)
@@ -25,17 +32,19 @@ async def analyze_code(code_snippet: str, language: str, strictness_level: int, 
 
     async def call_llm():
         return client.chat.completions.create(
-            model="meta-llama/Llama-3.3-70B-Instruct-Turbo",
+            model=os.getenv("LLM_MODEL", "deepseek-ai/DeepSeek-V4.1-Flash"),
             messages=[
                 {"role": "system", "content": SYSTEM_PROMPT},
                 {"role": "user", "content": user_prompt}
             ],
-            max_tokens=1000
+            max_tokens=2048,
+            response_format={"type": "json_object"},
+            extra_body={"chat_template_kwargs": {"enable_thinking": False}},
         )
 
     response = await call_with_retry(call_llm)
-    content = response.choices[0].message.content
-    content = content.strip().removeprefix("```json").removesuffix("```").strip()
+    content = (response.choices[0].message.content or "").strip()
+    content = content.removeprefix("```json").removesuffix("```").strip()
 
     # STEP 4: Validate the result and attach readable source references.
     parsed = LLMAnalysisResult.model_validate(json.loads(content))

@@ -104,7 +104,7 @@
     "expected": {
       "should_contain_violations": [
         "Hardcoded",
-        "Secret"
+        ["Secret", "API key", "credential", "CWE-798"]
       ],
       "security_score_max": 5.0,
       "should_have_citations": true

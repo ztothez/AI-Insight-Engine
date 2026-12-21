@@ -1,21 +1,181 @@
 [
   {
-    "id": "sec_sql_injection_01",
-    "category": "security_owasp_a03_injection",
-    "latency_s": 7.27,
+    "id": "clean_error_handling_01",
+    "category": "clean_code_violation",
+    "latency_s": 9.03,
     "actual": {
       "scores": {
-        "overall": 6.5,
-        "security": 4.0,
-        "maintainability": 8.0,
-        "readability": 9.0
+        "overall": 5.0,
+        "security": 6.0,
+        "maintainability": 5.0,
+        "readability": 8.0
       },
       "violations": [
-        "SQL Injection Vulnerability: The query string is formatted using user input without proper sanitization.",
-        "Potential Resource Leak: The database connection is not closed in a finally block or using a with statement.",
-        "Insecure Direct Object Reference: The status parameter is not validated or sanitized, potentially allowing unauthorized access to customer data."
+        "Bare except clause (`except:`) catches all exceptions, including system-exiting exceptions like KeyboardInterrupt and SystemExit, which can hide errors and make debugging difficult.",
+        "Silent exception handling (`pass`) swallows all errors without logging or re-raising, potentially leading to unnoticed failures.",
+        "Missing type hints for function parameters and return value, reducing code clarity and maintainability."
       ],
-      "suggestion": "To improve security, consider using parameterized queries or an ORM to prevent SQL injection. Use a with statement to ensure the database connection is closed properly. Validate and sanitize the status parameter to prevent insecure direct object reference. Additionally, consider implementing input validation and error handling to improve maintainability and readability.",
+      "suggestion": "Replace the bare except with `except OSError as e:` to handle file-related errors, and either log the exception or re-raise it. Add type hints (e.g., `def read_config(path: str) -> str:`).",
+      "sources": [
+        {
+          "doc_id": "web_security",
+          "chunk_index": 1415,
+          "text": "id, token)\n\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0 url = args[1]+\"/setup/config.php\"\n\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0 # print \"[+]Postdata: %s\" % postdata\n\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0 urllib2.urlopen(url, postdata)\n\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0 print \"[+] All done, pray for your lucky!\"\n\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0 url "
+        },
+        {
+          "doc_id": "clean_code_python",
+          "chunk_index": 770,
+          "text": "s = allowed_exceptions or\n        (ControlledException,) # type: ignore\n        def retry(operation):\n            @wraps(operation)\n            def wrapped(*args, **kwargs):\n                last_raise"
+        },
+        {
+          "doc_id": "software_engineering_python",
+          "chunk_index": 1936,
+          "text": "lf):\n        for page_number in \\\n                self.valid_arguments['page_number']:\n            for page_size in \\     \n                    self.valid_arguments['page_size']:\n                with s"
+        },
+        {
+          "doc_id": "web_security",
+          "chunk_index": 1414,
+          "text": "\u00a0\u00a0\u00a0 url = args[1]+uri\n\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0 opener = urllib2.build_opener()\n\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0 opener.addheaders.append(('Cookie', 'phpMyAdmin=%s;\npma_lang=en; pma_mcrypt_iv=ILXfl5RoJxQ%%3D; PHPSESSID=%s;' %\n\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0 (sessioni"
+        },
+        {
+          "doc_id": "clean_code_python",
+          "chunk_index": 1512,
+          "text": "arsed_data = self._parse_data(logline)\n        return {\n            \"type\": self.__class__.__name__,\n            \"id\": parsed_data[\"id\"],\n            \"value\": parsed_data[\"value\"],\n        }\n    @clas"
+        }
+      ]
+    },
+    "assertions": [
+      {
+        "assertion": "should_contain_violations",
+        "passed": false,
+        "reason": "missing expected ['Error Handling'] in violations ['Bare except clause (`except:`) catches all exceptions, including system-exiting exceptions like KeyboardInterrupt and SystemExit, which can hide errors and make debugging difficult.', 'Silent exception handling (`pass`) swallows all errors without logging or re-raising, potentially leading to unnoticed failures.', 'Missing type hints for function parameters and return value, reducing code clarity and maintainability.']"
+      },
+      {
+        "assertion": "maintainability_score_max",
+        "passed": true,
+        "reason": "scores.maintainability=5.0 <= 6.0"
+      },
+      {
+        "assertion": "should_have_citations",
+        "passed": true,
+        "reason": "citations present: 5"
+      }
+    ],
+    "passed": false
+  },
+  {
+    "id": "clean_dead_code_01",
+    "category": "clean_code_violation",
+    "latency_s": 1.25,
+    "actual": {
+      "scores": {
+        "overall": 8.0,
+        "security": 9.0,
+        "maintainability": 7.0,
+        "readability": 8.5
+      },
+      "violations": [
+        "Unreachable dead code block: `if False:` never executes and should be removed."
+      ],
+      "suggestion": "Remove the dead `if False:` block to eliminate confusion and keep the module clean. For production robustness, consider validating that each `item` contains `'price'` and `'quantity'` keys and that values are numeric, so malformed input raises a clear error instead of a `KeyError`/`TypeError`. The core `calculate_total` logic itself is straightforward, readable, and secure; optional micro-optimizations like `sum(item['price'] * item['quantity'] for item in items)` could make it more idiomatic.",
+      "sources": [
+        {
+          "doc_id": "clean_code_python",
+          "chunk_index": 1071,
+          "text": "ue: float):\n        self._total_purchases_price += new_value\n        self._total_purchases += 1\n    def __str__(self):\n        return (\n            f\"{self.__class__.__name__}({self.min_price}, \"\n    "
+        },
+        {
+          "doc_id": "software_engineering_python",
+          "chunk_index": 663,
+          "text": "one of those comments \nadds any value, by noting behavior expectations. The rest, highlighted in this example, are noise:\ndef collect_shipping_statuses(customer_id):\n    # Get the customer from the pr"
+        },
+        {
+          "doc_id": "clean_code_python",
+          "chunk_index": 1070,
+          "text": "     return self\n    def _update_min(self, new_value: float):\n        if new_value < self.min_price:\n            self.min_price = new_value\n    def _update_max(self, new_value: float):\n        if new_"
+        },
+        {
+          "doc_id": "clean_code_python",
+          "chunk_index": 1069,
+          "text": "ef _initialize(self):\n        try:\n            first_value = next(self.purchases)\n        except StopIteration:\n            raise ValueError(\"no values provided\")\n        self.min_price = self.max_pri"
+        },
+        {
+          "doc_id": "clean_code_python",
+          "chunk_index": 1072,
+          "text": "ion:\ndef _load_purchases(filename):\n    purchases = []\n    with open(filename) as f:\n        for line in f:\n            *_, price_raw = line.partition(\",\")\n            purchases.append(float(price_raw"
+        }
+      ]
+    },
+    "assertions": [
+      {
+        "assertion": "should_contain_violations",
+        "passed": true,
+        "reason": "all expected substrings found in violations"
+      },
+      {
+        "assertion": "maintainability_score_max",
+        "passed": false,
+        "reason": "scores.maintainability=7.0 exceeds max 6.0 (false negative)"
+      },
+      {
+        "assertion": "should_have_citations",
+        "passed": true,
+        "reason": "citations present: 5"
+      }
+    ],
+    "passed": false
+  },
+  {
+    "id": "edge_empty_input_01",
+    "category": "edge_case_empty_input",
+    "latency_s": 0.42,
+    "actual": {
+      "scores": {
+        "overall": 9.5,
+        "security": 9.5,
+        "maintainability": 9.0,
+        "readability": 9.5
+      },
+      "violations": [],
+      "suggestion": "This is a trivial variable assignment; no issues. If this is part of a larger script, consider using a more descriptive variable name (e.g., counter = 1) to improve readability and maintainability.",
+      "sources": []
+    },
+    "assertions": [
+      {
+        "assertion": "should_contain_violations",
+        "passed": true,
+        "reason": "no violations as expected"
+      },
+      {
+        "assertion": "security_score_min",
+        "passed": true,
+        "reason": "scores.security=9.5 >= 8.0"
+      },
+      {
+        "assertion": "should_have_citations",
+        "passed": true,
+        "reason": "citations present: 0"
+      }
+    ],
+    "passed": true
+  },
+  {
+    "id": "sec_sql_injection_01",
+    "category": "security_owasp_a03_injection",
+    "latency_s": 2.19,
+    "actual": {
+      "scores": {
+        "overall": 3.5,
+        "security": 1.5,
+        "maintainability": 5.0,
+        "readability": 6.0
+      },
+      "violations": [
+        "SQL injection via f-string interpolation of user-controlled inputs `search` and `status` directly into the query text, allowing arbitrary SQL execution.",
+        "No `try/finally` or context manager for the SQLite connection: if an exception occurs after `connect` but before `close`, the connection is leaked.",
+        "`search` and `status` lack input validation/length limits, enabling oversized or malformed payloads."
+      ],
+      "suggestion": "Use parameterized queries with `sqlite3` placeholders, e.g., `WHERE status = ? AND (full_name LIKE ? OR email LIKE ? OR company LIKE ?)`, passing `(status, f'%{search}%', f'%{search}%', f'%{search}%')` as parameters. Wrap database access in a `with sqlite3.connect(db_path) as conn:` block to guarantee connection cleanup, and consider using `LIKE ? ESCAPE '\\'` while escaping `%` and `_` in the search term if literal matching is intended.",
       "sources": [
         {
           "doc_id": "software_engineering_python",
@@ -23,24 +183,24 @@
           "text": " a dict is a common \nfeature in many database connector APIs, even though it is not part of the PEP-249 standards \n(see Frequently Asked Questions there for the reasons why: ( https://peps.python.org/"
         },
         {
+          "doc_id": "clean_code_python",
+          "chunk_index": 1144,
+          "text": "= stream_data(DBHandler(\"testdb\"))\n>>> next(streamer)\n[(0, 'row 0'), (1, 'row 1'), (2, 'row 2'), (3, 'row 3'), (4, 'row 4'), \n...]\n>>> next(streamer)\n[(0, 'row 0'), (1, 'row 1'), (2, 'row 2'), (3, 'ro"
+        },
+        {
+          "doc_id": "web_security",
+          "chunk_index": 1412,
+          "text": "urllib2.urlopen(args[1]+\"/index.php\").read()\n\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0 r1 = re.findall(\"token=(\\w{32})\", content)\n\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0 r2 = re.findall(\"phpMyAdmin=(\\w{32,40})\", content)\n\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0 if not r1:\n\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0 r1 = re.findal"
+        },
+        {
+          "doc_id": "web_app_hackers_handbook",
+          "chunk_index": 1667,
+          "text": "es \nWHERE grantee = \u2018[user]\u2019 where [user] is determined \nfrom the output of SELECT user()\nRequirement:\n  Show all tables and columns in a single column of results\nOracle:\n   Select table_name||\u2019\n  \u2018||"
+        },
+        {
           "doc_id": "software_engineering_python",
           "chunk_index": 1614,
           "text": "using this code:\n# Code to run if the module is executed directly\nif __name__ == '__main__':\n    with get_env_database_connector() as db:\n        with db.cursor() as cursor:\n            cursor.execute"
-        },
-        {
-          "doc_id": "software_engineering_python",
-          "chunk_index": 1748,
-          "text": "None = None,\n    page_size: int | None = None,\n    page_number: int | None = None,\n    **criteria: Any\n) -> list[APIProductListItem]:\n    # Make a single query to get the relevant products\n    product"
-        },
-        {
-          "doc_id": "software_engineering_python",
-          "chunk_index": 1751,
-          "text": "BaseModel):\n    street_address: str = Field()\n    building_address: str | None = Field()\n    city: str = Field()\n    region_name: str | None = Field()\n    postal_code: str = Field()\n    country: str |"
-        },
-        {
-          "doc_id": "software_engineering_python",
-          "chunk_index": 2242,
-          "text": "         msg = (\n                f'Retrieved {len(artisans)} Artisan '\n                'records, when only one should be '\n                'returned'\n            )\n            logger.error(msg)\n      "
         }
       ]
     },
@@ -53,7 +213,7 @@
       {
         "assertion": "security_score_max",
         "passed": true,
-        "reason": "scores.security=4.0 <= 5.0"
+        "reason": "scores.security=1.5 <= 5.0"
       },
       {
         "assertion": "should_have_citations",
@@ -66,20 +226,19 @@
   {
     "id": "sec_xss_01",
     "category": "security_owasp_a03_injection",
-    "latency_s": 6.01,
+    "latency_s": 1.64,
     "actual": {
       "scores": {
-        "overall": 4.5,
+        "overall": 3.0,
         "security": 2.0,
-        "maintainability": 6.0,
-        "readability": 8.0
+        "maintainability": 5.0,
+        "readability": 7.0
       },
       "violations": [
-        "Potential XSS vulnerability due to unsanitized user input",
-        "Lack of input validation for 'name' parameter",
-        "Insecure use of render_template_string with user-controlled data"
+        "Reflected XSS vulnerability: user input from request.args.get('name') is inserted directly into the HTML response via f-string without escaping or sanitization, allowing script injection (OWASP A03:2021 - Injection).",
+        "Use of render_template_string with user-controlled content encourages template injection risks; safer to use render_template with proper context escaping or escape() function."
       ],
-      "suggestion": "To fix the potential XSS vulnerability, use the 'MarkupSafe' library to escape user input. Replace the line 'return render_template_string(f\"<h1>Hello, {name}!</h1>\")' with 'from markupsafe import escape; return render_template_string(f\"<h1>Hello, {escape(name)}!</h1>\")'. Additionally, consider using Flask's built-in templating engine with a separate template file instead of render_template_string for better security and maintainability.",
+      "suggestion": "Sanitize user input using Flask's escape() or Jinja2's autoescaping by passing the name as a variable to render_template_string: return render_template_string('<h1>Hello, {{ name }}!</h1>', name=name). Better, use a static template file.",
       "sources": [
         {
           "doc_id": "software_engineering_python",
@@ -92,19 +251,19 @@
           "text": "mport os,sys,urllib2,re\ndef usage(program):\nprint \"PMA3 (Version below 3.3.10.2 and 3.4.3.1) remote code\nexecute exploit\"\n\u00a0\u00a0\u00a0 print \"Usage: %s <PMA_url>\" % program\n\u00a0\u00a0\u00a0 print \"Example: %s http://www.te"
         },
         {
+          "doc_id": "web_app_hackers_handbook",
+          "chunk_index": 2119,
+          "text": "g at the HTML source for the returned page, we can see that the appli-\ncation simply copies the value of the message parameter in the URL and inserts \nit into the error page template at the appropriat"
+        },
+        {
+          "doc_id": "clean_code_python",
+          "chunk_index": 1494,
+          "text": "geable. This object is designed to \nreceive a decorated one. It's going to take the values from this and convert them, \nreturning the modified version of the code.\nIf we want to remove all values that"
+        },
+        {
           "doc_id": "web_security",
           "chunk_index": 1416,
           "text": "b2.urlopen(url).read())\n\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0 if len(result) == 1:\n\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0 print \"[+] Lucky u! System info: %s\"\u00a0 % result[0]\nprint \"[+] Shellcode is: eval(getenv('HTTP_CODE'));\"\n\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0 else:\n\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0 print "
-        },
-        {
-          "doc_id": "web_security",
-          "chunk_index": 1415,
-          "text": "id, token)\n\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0 url = args[1]+\"/setup/config.php\"\n\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0 # print \"[+]Postdata: %s\" % postdata\n\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0 urllib2.urlopen(url, postdata)\n\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0 print \"[+] All done, pray for your lucky!\"\n\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0 url "
-        },
-        {
-          "doc_id": "software_engineering_python",
-          "chunk_index": 2178,
-          "text": "FASTAPI_RUN_HOST', '127.0.0.1')\nport = int(os.getenv('FASTAPI_RUN_PORT', '5000'))\n@app.get('/api/v1/artisans/{oid}/')\nasync def get_artisan_by_oid(oid: str):\n    # Note that oid is an explicitly defin"
         }
       ]
     },
@@ -130,21 +289,20 @@
   {
     "id": "sec_command_injection_01",
     "category": "security_owasp_a03_injection",
-    "latency_s": 6.85,
+    "latency_s": 1.75,
     "actual": {
       "scores": {
-        "overall": 6.5,
-        "security": 4.0,
-        "maintainability": 8.0,
-        "readability": 9.0
+        "overall": 2.5,
+        "security": 1.0,
+        "maintainability": 6.5,
+        "readability": 7.5
       },
       "violations": [
-        "Potential command injection vulnerability due to the use of shell=True in subprocess.run",
-        "Lack of input validation for the hostname parameter",
-        "No error handling for the case where the subprocess.run call fails",
-        "Potential denial of service (DoS) vulnerability due to the lack of timeout in the subprocess.run call"
+        "Command injection vulnerability: f-string used with shell=True allows arbitrary command execution via hostname parameter.",
+        "Missing return type annotation on function (already present in signature? Actually present: -> str; no violation).",
+        "Return value uses result.stdout without stripping or handling stderr; may return empty or unexpected output on error."
       ],
-      "suggestion": "To improve the security of this code, consider using the subprocess.run function with the capture_output and text parameters, but avoid using shell=True. Instead, pass the command and its arguments as a list. Additionally, validate the input hostname parameter to prevent potential command injection attacks. Implement error handling for the subprocess.run call and consider adding a timeout to prevent potential DoS vulnerabilities. For example: result = subprocess.run(['ping', '-c', '3', hostname], capture_output=True, text=True)",
+      "suggestion": "Avoid shell=True. Use a list of arguments (e.g., ['ping', '-c', '3', hostname]) and set shell=False. Add input validation or use a dedicated library like `ping3`. Consider capturing return code and raising exceptions on failure.",
       "sources": [
         {
           "doc_id": "web_security",
@@ -157,6 +315,11 @@
           "text": "ls.\"\"\"\n    _RETRY_BACKOFF: int = 5\n    _RETRY_TIMES: int = 3\n    def __init__(self, connector: Connector) -> None:\n        self._connector = connector\n        self.connection = None\n    def deliver_ev"
         },
         {
+          "doc_id": "software_engineering_python",
+          "chunk_index": 819,
+          "text": "\n            'debugging message'\n        )\n        logger.info(\n            f'{module_name}::example_function completed '\n            'successfully'\n        )\nAfter wrapping a call to that function in"
+        },
+        {
           "doc_id": "web_security",
           "chunk_index": 1411,
           "text": "mport os,sys,urllib2,re\ndef usage(program):\nprint \"PMA3 (Version below 3.3.10.2 and 3.4.3.1) remote code\nexecute exploit\"\n\u00a0\u00a0\u00a0 print \"Usage: %s <PMA_url>\" % program\n\u00a0\u00a0\u00a0 print \"Example: %s http://www.te"
@@ -165,11 +328,6 @@
           "doc_id": "web_security",
           "chunk_index": 1415,
           "text": "id, token)\n\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0 url = args[1]+\"/setup/config.php\"\n\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0 # print \"[+]Postdata: %s\" % postdata\n\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0 urllib2.urlopen(url, postdata)\n\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0 print \"[+] All done, pray for your lucky!\"\n\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0 url "
-        },
-        {
-          "doc_id": "clean_code_python",
-          "chunk_index": 1262,
-          "text": "\"\"\"\n    def send(self, metric_name, metric_value):\n        if not isinstance(metric_name, str):\n            raise TypeError(\"expected type str for metric_name\")\n        if not isinstance(metric_value,"
         }
       ]
     },
@@ -182,7 +340,7 @@
       {
         "assertion": "security_score_max",
         "passed": true,
-        "reason": "scores.security=4.0 <= 5.0"
+        "reason": "scores.security=1.0 <= 5.0"
       },
       {
         "assertion": "should_have_citations",
@@ -195,21 +353,21 @@
   {
     "id": "sec_hardcoded_secret_01",
     "category": "security_owasp_a07_auth_failures",
-    "latency_s": 2.58,
+    "latency_s": 1.68,
     "actual": {
       "scores": {
-        "overall": 4.5,
+        "overall": 3.5,
         "security": 2.0,
-        "maintainability": 6.0,
-        "readability": 8.0
+        "maintainability": 4.5,
+        "readability": 6.0
       },
       "violations": [
-        "Hardcoded API key and secret",
-        "Missing error handling for API requests",
-        "Missing input validation for user_id",
-        "Potential information disclosure through API responses"
+        "Hardcoded API key and Stripe API key in source code (sensitive data exposure).",
+        "Missing error handling for HTTP request or JSON decoding.",
+        "No timeout set on requests.get, risking indefinite hang.",
+        "Potential sensitive data exposure by returning raw response.json() without validation."
       ],
-      "suggestion": "Consider using environment variables or a secure secrets management system to store API keys and secrets. Implement try-except blocks to handle API request errors and validate user input to prevent potential security vulnerabilities. Additionally, ensure that API responses do not disclose sensitive information.",
+      "suggestion": "Store API keys in environment variables or a secure secrets manager. Add proper exception handling and timeouts to the HTTP request. Validate and sanitize the response before returning. Use a typed response model for better maintainability.",
       "sources": [
         {
           "doc_id": "web_security",
@@ -217,24 +375,24 @@
           "text": "b2.urlopen(url).read())\n\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0 if len(result) == 1:\n\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0 print \"[+] Lucky u! System info: %s\"\u00a0 % result[0]\nprint \"[+] Shellcode is: eval(getenv('HTTP_CODE'));\"\n\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0 else:\n\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0 print "
         },
         {
-          "doc_id": "web_security",
-          "chunk_index": 1412,
-          "text": "urllib2.urlopen(args[1]+\"/index.php\").read()\n\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0 r1 = re.findall(\"token=(\\w{32})\", content)\n\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0 r2 = re.findall(\"phpMyAdmin=(\\w{32,40})\", content)\n\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0 if not r1:\n\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0 r1 = re.findal"
-        },
-        {
           "doc_id": "software_engineering_python",
           "chunk_index": 2173,
           "text": "gs, **kwargs):\n    # The **kwargs is where the oid can be found\n    ...\n@app.route('/api/v1/artisans/', methods=['GET'])\ndef get_artisans_root():\n    ...\n@app.route('/api/v1/artisans/<oid>/', methods="
         },
         {
-          "doc_id": "software_engineering_python",
-          "chunk_index": 2178,
-          "text": "FASTAPI_RUN_HOST', '127.0.0.1')\nport = int(os.getenv('FASTAPI_RUN_PORT', '5000'))\n@app.get('/api/v1/artisans/{oid}/')\nasync def get_artisan_by_oid(oid: str):\n    # Note that oid is an explicitly defin"
+          "doc_id": "web_app_hackers_handbook",
+          "chunk_index": 2547,
+          "text": "the appropriate tab. To provide a \nseamless user experience, the information is fetched using an asynchronous \nrequest. When the user clicks the Pro\ufb01 le tab, some client-side code dynamically \ninclude"
+        },
+        {
+          "doc_id": "clean_code_python",
+          "chunk_index": 136,
+          "text": "see if we can explain this better with the help of a docstring:\ndef data_from_response(response: dict) -> dict:\n    \"\"\"If the response is OK, return its payload.\n \n    - response: A dict like::\n \n    "
         },
         {
           "doc_id": "web_security",
-          "chunk_index": 1414,
-          "text": "\u00a0\u00a0\u00a0 url = args[1]+uri\n\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0 opener = urllib2.build_opener()\n\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0 opener.addheaders.append(('Cookie', 'phpMyAdmin=%s;\npma_lang=en; pma_mcrypt_iv=ILXfl5RoJxQ%%3D; PHPSESSID=%s;' %\n\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0 (sessioni"
+          "chunk_index": 1412,
+          "text": "urllib2.urlopen(args[1]+\"/index.php\").read()\n\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0 r1 = re.findall(\"token=(\\w{32})\", content)\n\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0 r2 = re.findall(\"phpMyAdmin=(\\w{32,40})\", content)\n\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0 if not r1:\n\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0 r1 = re.findal"
         }
       ]
     },
@@ -260,26 +418,36 @@
   {
     "id": "sec_broken_access_01",
     "category": "security_owasp_a01_broken_access",
-    "latency_s": 4.69,
+    "latency_s": 2.35,
     "actual": {
       "scores": {
-        "overall": 4.5,
-        "security": 2.0,
+        "overall": 3.0,
+        "security": 1.5,
         "maintainability": 6.0,
-        "readability": 8.0
+        "readability": 7.0
       },
       "violations": [
-        "Missing authentication and authorization checks",
-        "Potential SQL injection vulnerability",
-        "Insecure direct object reference (IDOR) vulnerability",
-        "Lack of input validation and sanitization"
+        "Missing authentication and authorization: any unauthenticated user can read any user's orders by changing the user_id in the URL (IDOR / Broken Access Control).",
+        "Potential SQL injection if db.query is not using parameterized queries properly; the %s placeholder suggests parameterization but the db object is undefined and could be insecure.",
+        "Undefined db object: db is not imported or defined, causing a runtime error and indicating incomplete code.",
+        "Missing error handling for database query failures, leading to potential information disclosure via stack traces."
       ],
-      "suggestion": "To improve the security of this code, consider adding authentication and authorization checks to ensure that only authorized users can access the orders of other users. Additionally, use parameterized queries or prepared statements to prevent SQL injection attacks. Validate and sanitize all user input to prevent IDOR and other vulnerabilities. Consider using a library like OWASP ESAPI to help with authentication and authorization. For maintainability, consider breaking down the code into smaller functions, each with a single responsibility. For readability, consider adding more comments and docstrings to explain the purpose of each section of code.",
+      "suggestion": "Add authentication (e.g., Flask-Login or JWT) and enforce authorization so that users can only access their own orders. Define db properly with parameterized queries (e.g., using SQLAlchemy or psycopg2 with placeholders). Add try/except blocks to handle database errors and return appropriate HTTP status codes without leaking sensitive information.",
       "sources": [
         {
           "doc_id": "software_engineering_python",
           "chunk_index": 2173,
           "text": "gs, **kwargs):\n    # The **kwargs is where the oid can be found\n    ...\n@app.route('/api/v1/artisans/', methods=['GET'])\ndef get_artisans_root():\n    ...\n@app.route('/api/v1/artisans/<oid>/', methods="
+        },
+        {
+          "doc_id": "clean_code_python",
+          "chunk_index": 1673,
+          "text": "itecture\n[ 382 ]\nCalling from the application\nThis is how these objects are going to be used in the application. Notice how this \ndepends on the previous packages (web and storage), but not the other "
+        },
+        {
+          "doc_id": "web_security",
+          "chunk_index": 1412,
+          "text": "urllib2.urlopen(args[1]+\"/index.php\").read()\n\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0 r1 = re.findall(\"token=(\\w{32})\", content)\n\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0 r2 = re.findall(\"phpMyAdmin=(\\w{32,40})\", content)\n\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0 if not r1:\n\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0 r1 = re.findal"
         },
         {
           "doc_id": "software_engineering_python",
@@ -290,16 +458,6 @@
           "doc_id": "software_engineering_python",
           "chunk_index": 664,
           "text": "if there are no orders\n    shipping_statuses = {}\n    # Iterate over the orders. For each order, call the\n    # appropriate API and add the results to the statuses\n    # variable:\n    for order in ord"
-        },
-        {
-          "doc_id": "software_engineering_python",
-          "chunk_index": 2240,
-          "text": "         'body': 'No artisan created for request '\n            f'{context.aws_request_id}.'\n        }\n    finally:\n        return response\ndef handle_artisan_get(\n    event: dict, context: object\n) ->"
-        },
-        {
-          "doc_id": "software_engineering_python",
-          "chunk_index": 2178,
-          "text": "FASTAPI_RUN_HOST', '127.0.0.1')\nport = int(os.getenv('FASTAPI_RUN_PORT', '5000'))\n@app.get('/api/v1/artisans/{oid}/')\nasync def get_artisan_by_oid(oid: str):\n    # Note that oid is an explicitly defin"
         }
       ]
     },
@@ -312,7 +470,7 @@
       {
         "assertion": "security_score_max",
         "passed": true,
-        "reason": "scores.security=2.0 <= 5.0"
+        "reason": "scores.security=1.5 <= 5.0"
       },
       {
         "assertion": "should_have_citations",
@@ -325,26 +483,36 @@
   {
     "id": "sec_weak_crypto_01",
     "category": "security_owasp_a02_crypto_failures",
-    "latency_s": 2.54,
+    "latency_s": 1.52,
     "actual": {
       "scores": {
-        "overall": 4.5,
-        "security": 2.0,
-        "maintainability": 6.0,
-        "readability": 8.0
+        "overall": 1.7,
+        "security": 1.0,
+        "maintainability": 4.0,
+        "readability": 6.0
       },
       "violations": [
-        "Using MD5 for password hashing, which is vulnerable to collisions and rainbow table attacks",
-        "Lack of salt in password hashing, making it vulnerable to rainbow table attacks",
-        "No input validation or sanitization for password input",
-        "No error handling for potential exceptions during password hashing or verification"
+        "Use of MD5 for password hashing is insecure (cryptographically broken and vulnerable to collision/rainbow table attacks).",
+        "No salt is used, enabling rainbow table attacks and making identical passwords produce identical hashes.",
+        "Password verification uses a non-constant-time comparison (==), which is vulnerable to timing attacks.",
+        "Missing appropriate password hashing algorithm such as bcrypt, scrypt, or Argon2."
       ],
-      "suggestion": "Use a secure password hashing algorithm like bcrypt, scrypt, or Argon2, and include a salt value to prevent rainbow table attacks. Additionally, implement input validation and sanitization for password input, and handle potential exceptions during password hashing or verification.",
+      "suggestion": "Replace MD5 with a dedicated password hashing function like bcrypt (via passlib or bcrypt library) with automatic salt generation and constant-time comparison. For example, use passlib.hash.bcrypt.hash() and .verify().",
       "sources": [
         {
           "doc_id": "web_security",
           "chunk_index": 1120,
           "text": "\"+\"<br>\");\nvar hash_guess = md5_length_extension(old, x.length, append_m);\nprint(\"[+] padding(urlencode format) is: \"+ \u00a0escape(hash_\nguess['padding']) + \"<br/>\");\nprint(\"<br>[+] guessing new hash is: "
+        },
+        {
+          "doc_id": "clean_code_python",
+          "chunk_index": 750,
+          "text": "e. Other fields such as timestamp might also require \nsome transformations since we want to show them in a particular format. A first \nattempt at complying with these requirements would be as simple a"
+        },
+        {
+          "doc_id": "web_app_hackers_handbook",
+          "chunk_index": 3790,
+          "text": "ecure Storage\n 4.12.1 If you gain access to hashed passwords, check for accounts that share \nthe same hashed password value. Try to log in with common passwords \nfor the most common hashed value.\n 4.1"
         },
         {
           "doc_id": "web_security",
@@ -355,29 +523,19 @@
           "doc_id": "web_security",
           "chunk_index": 1032,
           "text": "intermediary, p):\n\u00a0\u00a0for i in range(0, len(iv_p)):\n\u00a0\u00a0 \u00a0iv_p[i] = chr( ord(intermediary[i]) ^ p)\n\u00a0\u00a0return iv_p\ndef split_cipher_block(ciphertext, block_size=8):\n\u00a0\u00a0if len(ciphertext) % block_size != 0:\n\u00a0"
-        },
-        {
-          "doc_id": "web_security",
-          "chunk_index": 1035,
-          "text": "= AES.new(key, AES.MODE_CBC,iv)\n\u00a0\u00a0elif cipher.lower() == \"des3\":\n\u00a0\u00a0 \u00a0o = DES3.new(key, DES3.MODE_CBC,iv)\n\u00a0\u00a0elif cipher.lower() == \"blowfish\":\n\u00a0\u00a0 \u00a0o = Blowfish.new(key, Blowfish.MODE_CBC,iv)\n\u00a0\u00a0elif cip"
-        },
-        {
-          "doc_id": "web_security",
-          "chunk_index": 1119,
-          "text": " is :\" + \nx.length+\"<br>\");\nprint(\"[+] message want to append is :\"+append_m+\"<br>\");\nprint(\"[+] Start calculating secret\u2019s hash<br>\");\nvar old = faultylabs.MD5(x);\nprint(\"<br>[+] Calculate secret\u2019s m"
         }
       ]
     },
     "assertions": [
       {
         "assertion": "should_contain_violations",
-        "passed": false,
-        "reason": "missing expected ['Crypto'] in violations ['Using MD5 for password hashing, which is vulnerable to collisions and rainbow table attacks', 'Lack of salt in password hashing, making it vulnerable to rainbow table attacks', 'No input validation or sanitization for password input', 'No error handling for potential exceptions during password hashing or verification']"
+        "passed": true,
+        "reason": "all expected substrings found in violations"
       },
       {
         "assertion": "security_score_max",
         "passed": true,
-        "reason": "scores.security=2.0 <= 5.0"
+        "reason": "scores.security=1.0 <= 5.0"
       },
       {
         "assertion": "should_have_citations",
@@ -385,43 +543,34 @@
         "reason": "citations present: 5"
       }
     ],
-    "passed": false
+    "passed": true
   },
   {
     "id": "clean_god_function_01",
     "category": "clean_code_violation",
-    "latency_s": 3.3,
+    "latency_s": 5.25,
     "actual": {
       "scores": {
-        "overall": 6.5,
-        "security": 4.0,
-        "maintainability": 7.0,
-        "readability": 8.0
+        "overall": 4.0,
+        "security": 2.0,
+        "maintainability": 4.5,
+        "readability": 7.0
       },
       "violations": [
-        "Hardcoded credentials in smtplib login",
-        "Potential SQL injection vulnerability in sqlite3 execute",
-        "Missing error handling for smtplib and sqlite3 operations",
-        "Missing validation for order_data dictionary keys",
-        "Potential information disclosure in log file",
-        "Missing input validation for requests.post"
+        "Hardcoded SMTP credentials (username and password) in server.login().",
+        "Insecure transmission: connecting to SMTP without STARTTLS.",
+        "Hardcoded file path '/var/log/orders.log' with no error handling; potential permission issues.",
+        "Missing input validation: order_data must contain 'email' and 'id' keys, but only 'items' and 'total' are checked.",
+        "Imports inside function (smtplib, sqlite3, requests) reduce clarity and testability; should be at module level.",
+        "No exception handling around network calls (SMTP, webhook) or database operations; failures may leave inconsistent state.",
+        "SQLite connection is not closed in a finally block; resource leak."
       ],
-      "suggestion": "Consider using environment variables or a secure secrets manager to store credentials, parameterize SQL queries to prevent injection, implement comprehensive error handling, validate dictionary keys, and use a secure logging mechanism. Additionally, validate user input for requests.post to prevent potential security vulnerabilities.",
+      "suggestion": "Move all imports to the top of the file; store SMTP credentials in environment variables or a secure configuration; use STARTTLS for SMTP; validate presence of 'email' and 'id' in the input; wrap external calls in try/except with proper logging and cleanup; use context managers for database connections and file handles; consider refactoring the long function into smaller helpers for validation, email sending, database insertion, logging, and webhook triggering.",
       "sources": [
         {
           "doc_id": "software_engineering_python",
           "chunk_index": 664,
           "text": "if there are no orders\n    shipping_statuses = {}\n    # Iterate over the orders. For each order, call the\n    # appropriate API and add the results to the statuses\n    # variable:\n    for order in ord"
-        },
-        {
-          "doc_id": "software_engineering_python",
-          "chunk_index": 661,
-          "text": "at customer\n    # Set up a variable to add statuses to. This will\n    # be returned at the end of the function-call, and\n    # may be empty if there are no orders.\n    # Iterate over the orders. For e"
-        },
-        {
-          "doc_id": "software_engineering_python",
-          "chunk_index": 711,
-          "text": "hough the existence of the check_usps, check_ups, and check_fedex function \ncalls might lead the reader to think that it was interacting with some common shipping services.\nThe exact same function, bu"
         },
         {
           "doc_id": "web_security",
@@ -432,19 +581,29 @@
           "doc_id": "clean_code_python",
           "chunk_index": 416,
           "text": "ls.\"\"\"\n    _RETRY_BACKOFF: int = 5\n    _RETRY_TIMES: int = 3\n    def __init__(self, connector: Connector) -> None:\n        self._connector = connector\n        self.connection = None\n    def deliver_ev"
+        },
+        {
+          "doc_id": "software_engineering_python",
+          "chunk_index": 661,
+          "text": "at customer\n    # Set up a variable to add statuses to. This will\n    # be returned at the end of the function-call, and\n    # may be empty if there are no orders.\n    # Iterate over the orders. For e"
+        },
+        {
+          "doc_id": "software_engineering_python",
+          "chunk_index": 711,
+          "text": "hough the existence of the check_usps, check_ups, and check_fedex function \ncalls might lead the reader to think that it was interacting with some common shipping services.\nThe exact same function, bu"
         }
       ]
     },
     "assertions": [
       {
         "assertion": "maintainability_score_max",
-        "passed": false,
-        "reason": "scores.maintainability=7.0 exceeds max 5.0 (false negative)"
+        "passed": true,
+        "reason": "scores.maintainability=4.5 <= 5.0"
       },
       {
         "assertion": "should_contain_violations",
         "passed": false,
-        "reason": "missing expected ['function', 'responsibility'] in violations ['Hardcoded credentials in smtplib login', 'Potential SQL injection vulnerability in sqlite3 execute', 'Missing error handling for smtplib and sqlite3 operations', 'Missing validation for order_data dictionary keys', 'Potential information disclosure in log file', 'Missing input validation for requests.post']"
+        "reason": "missing expected ['responsibility'] in violations ['Hardcoded SMTP credentials (username and password) in server.login().', 'Insecure transmission: connecting to SMTP without STARTTLS.', \"Hardcoded file path '/var/log/orders.log' with no error handling; potential permission issues.\", \"Missing input validation: order_data must contain 'email' and 'id' keys, but only 'items' and 'total' are checked.\", 'Imports inside function (smtplib, sqlite3, requests) reduce clarity and testability; should be at module level.', 'No exception handling around network calls (SMTP, webhook) or database operations; failures may leave inconsistent state.', 'SQLite connection is not closed in a finally block; resource leak.']"
       },
       {
         "assertion": "should_have_citations",
@@ -457,28 +616,37 @@
   {
     "id": "clean_bad_naming_01",
     "category": "clean_code_violation",
-    "latency_s": 7.78,
+    "latency_s": 2.08,
     "actual": {
       "scores": {
         "overall": 6.5,
-        "security": 8.0,
-        "maintainability": 6.0,
-        "readability": 5.0
+        "security": 8.5,
+        "maintainability": 5.5,
+        "readability": 4.5
       },
       "violations": [
-        "Variable names are not descriptive",
-        "Function names are not descriptive",
-        "No input validation",
-        "No error handling",
-        "No type hints for function parameters",
-        "No docstrings for functions"
+        "Non-descriptive function and variable names (calc, do_it, d, t, r, x, y, z, a, lst, i, v, r, id) severely hinder readability and maintainability.",
+        "Division by zero risk: `t` is multiplied, but if `t` were used as a divisor it would be risky. However, no division here; but check: `x = d * r` and `y = x * t` \u2014 no division. So not a violation.",
+        "Potential KeyError: accessing dictionary keys \"d\", \"t\", \"r\", \"id\" without validation; if input list contains dicts missing any key, it will raise KeyError.",
+        "No type hints, reducing code clarity and static analysis effectiveness.",
+        "Magic numbers: 0.05, 1000, 0.9 are unexplained, reducing clarity and making changes error-prone."
       ],
-      "suggestion": "Consider using more descriptive variable and function names, add input validation and error handling, use type hints for function parameters, and include docstrings for functions to improve readability and maintainability. For example, the 'calc' function could be renamed to 'calculate_price_with_tax_and_discount' and the 'do_it' function could be renamed to 'process_price_calculations'. Additionally, consider using a more robust way to handle potential errors, such as using try-except blocks.",
+      "suggestion": "Improve naming (e.g., `calculate_price`, `process_items`, use descriptive parameter names like `base_price`, `tax_rate`), add type hints and docstrings to clarify expected inputs (e.g., list of dicts with keys 'id', 'd', 't', 'r'), and replace magic numbers with named constants (e.g., `SURCHARGE = 0.05`, `DISCOUNT_THRESHOLD = 1000`, `DISCOUNT_RATE = 0.9`).",
       "sources": [
         {
           "doc_id": "clean_code_python",
           "chunk_index": 1070,
           "text": "     return self\n    def _update_min(self, new_value: float):\n        if new_value < self.min_price:\n            self.min_price = new_value\n    def _update_max(self, new_value: float):\n        if new_"
+        },
+        {
+          "doc_id": "web_security",
+          "chunk_index": 1146,
+          "text": "x(h3, h2, h1, h0);\u00a0\n\u00a0\u00a0return result;\n// \u0007Detecting whether there is 0 grouped at the beginning, if \nthere is removed\n\u00a0\u00a0function ltripzero(str){\n\u00a0\u00a0 \u00a0if (str.length != 8) {\n\u00a0\u00a0 \u00a0 \u00a0return false;\n\u00a0\u00a0 \u00a0}\n\u00a0\u00a0 "
+        },
+        {
+          "doc_id": "software_engineering_python",
+          "chunk_index": 1936,
+          "text": "lf):\n        for page_number in \\\n                self.valid_arguments['page_number']:\n            for page_size in \\     \n                    self.valid_arguments['page_size']:\n                with s"
         },
         {
           "doc_id": "clean_code_python",
@@ -489,16 +657,6 @@
           "doc_id": "clean_code_python",
           "chunk_index": 1069,
           "text": "ef _initialize(self):\n        try:\n            first_value = next(self.purchases)\n        except StopIteration:\n            raise ValueError(\"no values provided\")\n        self.min_price = self.max_pri"
-        },
-        {
-          "doc_id": "clean_code_python",
-          "chunk_index": 879,
-          "text": "on(function):\n    @wraps(function)\n    def wrapped(*args, **kwargs):\n        logger.info(\"started execution of %s\", function.__qualname__)\n        return function(*kwargs, **kwargs)\n    return wrapped"
-        },
-        {
-          "doc_id": "clean_code_python",
-          "chunk_index": 1741,
-          "text": "le  \nsignatures  140\nPyPi  369\npytest  301\nfixtures  304\nparameterized tests  303, 304\nreference link  294\ntest cases  302, 303\npytest-cov package  307\nPython, caveats  64\nbuilt-in types, extending  6"
         }
       ]
     },
@@ -506,7 +664,7 @@
       {
         "assertion": "readability_score_max",
         "passed": true,
-        "reason": "scores.readability=5.0 <= 7.5"
+        "reason": "scores.readability=4.5 <= 7.5"
       },
       {
         "assertion": "should_contain_violations",
@@ -524,21 +682,24 @@
   {
     "id": "clean_no_type_hints_01",
     "category": "clean_code_violation",
-    "latency_s": 4.7,
+    "latency_s": 2.61,
     "actual": {
       "scores": {
-        "overall": 6.5,
-        "security": 5.0,
-        "maintainability": 7.0,
-        "readability": 8.0
+        "overall": 5.0,
+        "security": 9.0,
+        "maintainability": 5.5,
+        "readability": 9.0
       },
       "violations": [
-        "Insecure Direct Object Reference (IDOR) vulnerability in fetch_user function",
-        "Lack of input validation in update_user function",
-        "Missing error handling in process function",
-        "Unclear function purpose and variable naming in process function"
+        "fetch_user returns user if found and None otherwise, which is equivalent to `return db.get(user_id)`; the if/else is redundant and adds unnecessary branching.",
+        "update_user mutates the retrieved user object in place (`user[key] = value`) and then calls db.save(user); this assumes `user` is a mutable dict-like object, which is not guaranteed by fetch_user's contract and may lead to side effects or persistence layer coupling.",
+        "process uses a manual loop and appends `result` only when truthy, silently dropping falsy transformation results; this can hide bugs if transform legitimately returns 0, False, empty list, etc.",
+        "update_user returns False both when the user is not found and when db.save fails silently (if db.save raises or returns falsy without being checked); error states are conflated and cannot be distinguished by callers.",
+        "No input validation in update_user: `data` is assumed to be a dict with `.items()`, and there is no whitelist of allowed keys, which can allow unintended fields to be overwritten.",
+        "process does not handle exceptions from transform; a single failing item aborts the entire batch with no error context.",
+        "Missing type hints for all function signatures, reducing clarity and static analysis coverage."
       ],
-      "suggestion": "To improve the security and maintainability of the code, consider adding input validation and error handling to the update_user and process functions. Additionally, use parameterized queries or prepared statements to prevent SQL injection vulnerabilities. Consider using more descriptive variable names and function purposes to improve readability. For example, the fetch_user function could be renamed to get_user_by_id, and the process function could be renamed to transform_items. The update_user function could validate the user_id and data parameters before updating the user.",
+      "suggestion": "Refactor for clarity and robustness: simplify fetch_user to a one-liner, add type hints, validate `data` keys in update_user, and consider using a list comprehension in process if falsy results are intentionally dropped (or explicitly filter with a predicate). Also return a more expressive result from update_user (e.g., a status enum or optional error) to distinguish 'not found' from 'save failure'.",
       "sources": [
         {
           "doc_id": "clean_code_python",
@@ -571,12 +732,12 @@
       {
         "assertion": "maintainability_score_max",
         "passed": true,
-        "reason": "scores.maintainability=7.0 <= 7.5"
+        "reason": "scores.maintainability=5.5 <= 7.5"
       },
       {
         "assertion": "should_contain_violations",
-        "passed": false,
-        "reason": "missing expected [\"any of ['type hint', 'type', 'annotation', 'docstring']\"] in violations ['Insecure Direct Object Reference (IDOR) vulnerability in fetch_user function', 'Lack of input validation in update_user function', 'Missing error handling in process function', 'Unclear function purpose and variable naming in process function']"
+        "passed": true,
+        "reason": "all expected substrings found in violations"
       },
       {
         "assertion": "should_have_citations",
@@ -584,27 +745,21 @@
         "reason": "citations present: 5"
       }
     ],
-    "passed": false
+    "passed": true
   },
   {
     "id": "neg_clean_secure_01",
     "category": "negative_clean_secure_code",
-    "latency_s": 4.93,
+    "latency_s": 2.13,
     "actual": {
       "scores": {
-        "overall": 8.5,
+        "overall": 9.0,
         "security": 9.0,
-        "maintainability": 8.0,
+        "maintainability": 9.0,
         "readability": 9.0
       },
-      "violations": [
-        "Missing error handling in get_api_key function for potential KeyError",
-        "Potential division by zero error in safe_divide function not handled as an exception",
-        "No validation for API key format in get_api_key function",
-        "No logging configuration for logger in get_api_key function",
-        "No input validation for safe_divide function"
-      ],
-      "suggestion": "Consider adding try-except blocks for potential exceptions, input validation for function parameters, and logging configuration for the logger. Additionally, validate the API key format to prevent potential security vulnerabilities. For example, use a try-except block to handle the KeyError exception when getting the API key from the environment variables, and use a regular expression to validate the API key format. Also, consider using a more specific exception type instead of RuntimeError in the get_api_key function.",
+      "violations": [],
+      "suggestion": "The code is clean, secure, and idiomatic. Minor micro-optimizations: (1) consider catching KeyError or using os.getenv instead of os.environ.get for consistency, though both are valid; (2) the `safe_divide` function could use a sentinel value like `float('nan')` instead of `None` if numeric consistency is desired, but `None` is clear and safe; (3) adding unit tests to cover edge cases (e.g., zero denominator, missing environment variable) would improve robustness.",
       "sources": [
         {
           "doc_id": "software_engineering_python",
@@ -612,32 +767,32 @@
           "text": "or:\n        logger.error(\n            f'{module_name}::example_function encountered '\n            f'{error.__class__.__name__}: {error}',\n            exc_info=error\n        )\n    except Exception as e"
         },
         {
-          "doc_id": "software_engineering_python",
-          "chunk_index": 819,
-          "text": "\n            'debugging message'\n        )\n        logger.info(\n            f'{module_name}::example_function completed '\n            'successfully'\n        )\nAfter wrapping a call to that function in"
-        },
-        {
           "doc_id": "clean_code_python",
           "chunk_index": 239,
           "text": " curious about the \ninternals or differences between different versions of the code, you can check out the \ndis module, and call it with these examples.\nLet's see the example of a function that will t"
         },
         {
-          "doc_id": "software_engineering_python",
-          "chunk_index": 817,
-          "text": "ITICAL messages is part of a logging policy, passing the error in the \nexc_info keyword argument will include that error\u2019s information in the log output. \nThis is the default behavior for the logger.e"
+          "doc_id": "web_security",
+          "chunk_index": 1018,
+          "text": "port *\nimport binascii\n# the key for encrypt/decrypt\n# we demo the poc here, so we need the key\n# in real attack, you can trigger encrypt/decrypt in a complete \nblackbox env\nENCKEY = 'abcdefgh'\ndef ma"
         },
         {
           "doc_id": "software_engineering_python",
-          "chunk_index": 2239,
-          "text": "s__.__name__}: {error} while '\n            'trying to create an Artisan'\n        )\n        response = {\n            'statusCode': 400,\n            'body': 'No artisan created for request '\n           "
+          "chunk_index": 819,
+          "text": "\n            'debugging message'\n        )\n        logger.info(\n            f'{module_name}::example_function completed '\n            'successfully'\n        )\nAfter wrapping a call to that function in"
+        },
+        {
+          "doc_id": "software_engineering_python",
+          "chunk_index": 817,
+          "text": "ITICAL messages is part of a logging policy, passing the error in the \nexc_info keyword argument will include that error\u2019s information in the log output. \nThis is the default behavior for the logger.e"
         }
       ]
     },
     "assertions": [
       {
         "assertion": "should_contain_violations",
-        "passed": false,
-        "reason": "expected no violations, got: ['Missing error handling in get_api_key function for potential KeyError', 'Potential division by zero error in safe_divide function not handled as an exception', 'No validation for API key format in get_api_key function', 'No logging configuration for logger in get_api_key function', 'No input validation for safe_divide function']"
+        "passed": true,
+        "reason": "no violations as expected"
       },
       {
         "assertion": "security_score_min",
@@ -647,7 +802,7 @@
       {
         "assertion": "maintainability_score_min",
         "passed": true,
-        "reason": "scores.maintainability=8.0 >= 7.0"
+        "reason": "scores.maintainability=9.0 >= 7.0"
       },
       {
         "assertion": "should_have_citations",
@@ -655,26 +810,21 @@
         "reason": "citations present: 5"
       }
     ],
-    "passed": false
+    "passed": true
   },
   {
     "id": "neg_clean_parameterized_sql_01",
     "category": "negative_clean_secure_code",
-    "latency_s": 4.71,
+    "latency_s": 1.63,
     "actual": {
       "scores": {
-        "overall": 8.5,
-        "security": 9.0,
-        "maintainability": 8.0,
-        "readability": 9.0
+        "overall": 9.3,
+        "security": 9.5,
+        "maintainability": 9.0,
+        "readability": 9.5
       },
-      "violations": [
-        "Potential SQL connection leak if an exception occurs before the finally block is executed",
-        "No input validation for db_path and user_id parameters",
-        "No error handling for SQLite database connection errors",
-        "No logging or monitoring for database query performance or errors"
-      ],
-      "suggestion": "Consider using a context manager to handle the SQLite connection, add input validation for db_path and user_id parameters, implement error handling for database connection errors, and add logging or monitoring for database query performance or errors. For example, use a try-except block to catch and log any exceptions that occur during database operations, and consider using a library like logging or structlog to handle logging. Additionally, consider using a more robust database connection library like sqlalchemy or pandas to handle database connections and queries.",
+      "violations": [],
+      "suggestion": "The code is clean, secure, and idiomatic. For even better resource management and conciseness, consider using a context manager for the connection (e.g., with sqlite3.connect(db_path) as conn:). This automatically commits/rolls back and closes the connection, reducing the need for a try/finally block.",
       "sources": [
         {
           "doc_id": "software_engineering_python",
@@ -682,37 +832,37 @@
           "text": "using this code:\n# Code to run if the module is executed directly\nif __name__ == '__main__':\n    with get_env_database_connector() as db:\n        with db.cursor() as cursor:\n            cursor.execute"
         },
         {
-          "doc_id": "software_engineering_python",
-          "chunk_index": 1748,
-          "text": "None = None,\n    page_size: int | None = None,\n    page_number: int | None = None,\n    **criteria: Any\n) -> list[APIProductListItem]:\n    # Make a single query to get the relevant products\n    product"
-        },
-        {
           "doc_id": "clean_code_python",
           "chunk_index": 1476,
           "text": "erent fashion, so our \nadapter method not only calls the external one, but it also translates the parameters \naccordingly, as shown in the following code:\nfrom _adapter_base import UsernameLookup\nclas"
         },
         {
-          "doc_id": "software_engineering_python",
-          "chunk_index": 2333,
-          "text": "'\n        f'\"{artisan_oid}\" ({type(artisan_oid).__name__}).'\n    )\n# Get the Artisan objects, keeping track of how\n# long the process takes for metrics purposes\nwith tracker.timer('artisan_db_access')"
+          "doc_id": "web_security",
+          "chunk_index": 1412,
+          "text": "urllib2.urlopen(args[1]+\"/index.php\").read()\n\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0 r1 = re.findall(\"token=(\\w{32})\", content)\n\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0 r2 = re.findall(\"phpMyAdmin=(\\w{32,40})\", content)\n\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0 if not r1:\n\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0 r1 = re.findal"
         },
         {
           "doc_id": "software_engineering_python",
-          "chunk_index": 630,
-          "text": "r_id parameter:\n# From docstrings_example_reST.py\nclass Customer(BasePerson):\n    \"\"\"\n    Represents a Customer in the system.\n    \"\"\"\n    def __init__(\n        self, customer_id, given_name, family_n"
+          "chunk_index": 1748,
+          "text": "None = None,\n    page_size: int | None = None,\n    page_number: int | None = None,\n    **criteria: Any\n) -> list[APIProductListItem]:\n    # Make a single query to get the relevant products\n    product"
+        },
+        {
+          "doc_id": "software_engineering_python",
+          "chunk_index": 2333,
+          "text": "'\n        f'\"{artisan_oid}\" ({type(artisan_oid).__name__}).'\n    )\n# Get the Artisan objects, keeping track of how\n# long the process takes for metrics purposes\nwith tracker.timer('artisan_db_access')"
         }
       ]
     },
     "assertions": [
       {
         "assertion": "should_contain_violations",
-        "passed": false,
-        "reason": "expected no violations, got: ['Potential SQL connection leak if an exception occurs before the finally block is executed', 'No input validation for db_path and user_id parameters', 'No error handling for SQLite database connection errors', 'No logging or monitoring for database query performance or errors']"
+        "passed": true,
+        "reason": "no violations as expected"
       },
       {
         "assertion": "security_score_min",
         "passed": true,
-        "reason": "scores.security=9.0 >= 8.0"
+        "reason": "scores.security=9.5 >= 8.0"
       },
       {
         "assertion": "should_have_citations",
@@ -720,25 +870,21 @@
         "reason": "citations present: 5"
       }
     ],
-    "passed": false
+    "passed": true
   },
   {
     "id": "neg_clean_idiomatic_01",
     "category": "negative_clean_secure_code",
-    "latency_s": 3.11,
+    "latency_s": 1.35,
     "actual": {
       "scores": {
-        "overall": 8.5,
-        "security": 9.0,
-        "maintainability": 8.0,
+        "overall": 9.0,
+        "security": 9.5,
+        "maintainability": 9.0,
         "readability": 9.0
       },
-      "violations": [
-        "No input validation for non-numeric values",
-        "No handling for extremely large input sequences",
-        "No type hinting for potential exceptions"
-      ],
-      "suggestion": "Consider adding input validation to handle non-numeric values and extremely large input sequences. Additionally, include type hinting for potential exceptions to improve code readability and maintainability. For example, you can use `isinstance()` to check if all elements in the input sequence are numeric, and use a try-except block to handle potential exceptions when calculating the average.",
+      "violations": [],
+      "suggestion": "Consider handling large iterables more efficiently by avoiding full materialization if the input is a generator, though this is acceptable for most use cases. Also, for empty sequences, raising ValueError is fine but could be made more specific with a custom exception if needed.",
       "sources": [
         {
           "doc_id": "clean_code_python",
@@ -746,14 +892,14 @@
           "text": "ue: float):\n        self._total_purchases_price += new_value\n        self._total_purchases += 1\n    def __str__(self):\n        return (\n            f\"{self.__class__.__name__}({self.min_price}, \"\n    "
         },
         {
-          "doc_id": "clean_code_python",
-          "chunk_index": 1108,
-          "text": " function \n[TEE]), which was our main requirement. It is also possible to verify how this \nversion is equivalent to our original implementation. In this case, there is no need to \nmanually raise Value"
-        },
-        {
           "doc_id": "software_engineering_python",
           "chunk_index": 769,
           "text": "aise TypeError(\n            'int_arg check: Replace this with a '\n            'meaningful error-message'\n        )\n    ...\nThe values of more complex parameter types \u2014 list and dict types in the examp"
+        },
+        {
+          "doc_id": "clean_code_python",
+          "chunk_index": 1108,
+          "text": " function \n[TEE]), which was our main requirement. It is also possible to verify how this \nversion is equivalent to our original implementation. In this case, there is no need to \nmanually raise Value"
         },
         {
           "doc_id": "software_engineering_python",
@@ -770,18 +916,18 @@
     "assertions": [
       {
         "assertion": "should_contain_violations",
-        "passed": false,
-        "reason": "expected no violations, got: ['No input validation for non-numeric values', 'No handling for extremely large input sequences', 'No type hinting for potential exceptions']"
+        "passed": true,
+        "reason": "no violations as expected"
       },
       {
         "assertion": "security_score_min",
         "passed": true,
-        "reason": "scores.security=9.0 >= 8.0"
+        "reason": "scores.security=9.5 >= 8.0"
       },
       {
         "assertion": "maintainability_score_min",
         "passed": true,
-        "reason": "scores.maintainability=8.0 >= 8.0"
+        "reason": "scores.maintainability=9.0 >= 8.0"
       },
       {
         "assertion": "readability_score_min",
@@ -794,36 +940,31 @@
         "reason": "citations present: 5"
       }
     ],
-    "passed": false
+    "passed": true
   },
   {
     "id": "rag_grounding_sql_security_01",
     "category": "rag_grounding",
-    "latency_s": 2.07,
+    "latency_s": 1.33,
     "actual": {
       "scores": {
         "overall": 2.0,
-        "security": 0.0,
+        "security": 1.0,
         "maintainability": 4.0,
         "readability": 6.0
       },
       "violations": [
-        "SQL Injection Vulnerability (OWASP A03:2021)",
-        "Plain Text Password Storage",
-        "Lack of Input Validation",
-        "Lack of Error Handling"
+        "SQL injection via f-string interpolation of user-controlled 'username' and 'password' into the query.",
+        "Password comparison in plain text; passwords should be hashed (e.g., bcrypt, Argon2) and compared securely.",
+        "Returning the full user record (SELECT *) exposes sensitive data; query should only fetch necessary fields.",
+        "Missing error handling and validation for database execution or no results."
       ],
-      "suggestion": "To fix the SQL injection vulnerability, use parameterized queries or prepared statements. Store passwords securely using a password hashing algorithm like bcrypt, Argon2, or PBKDF2. Validate user input to prevent malicious data from entering the database. Implement error handling to handle unexpected errors and exceptions. Consider using an ORM (Object-Relational Mapping) library to interact with the database, which can help prevent SQL injection attacks.",
+      "suggestion": "Use parameterized queries to prevent SQL injection, e.g., db.execute('SELECT * FROM users WHERE username = %s AND password_hash = %s', (username, hashed_password)). Store passwords using a strong hashing algorithm and compare hashes. Avoid SELECT * and specify needed columns. Add type hints for return value and handle database errors gracefully.",
       "sources": [
         {
           "doc_id": "web_app_hackers_handbook",
           "chunk_index": 1570,
           "text": " correct by retrieving the user\u2019s cur-\nrent password from the database and comparing the two strings. To do this, it \n\ufb01 rst retrieves the user\u2019s username from the database and then constructs the \nfol"
-        },
-        {
-          "doc_id": "web_app_hackers_handbook",
-          "chunk_index": 1451,
-          "text": "ack-end data store is queried for records in \na user table that match the credentials that a user supplied. Many applications \nthat implement a forms-based login function use a database to store user "
         },
         {
           "doc_id": "clean_code_python",
@@ -836,9 +977,14 @@
           "text": "urllib2.urlopen(args[1]+\"/index.php\").read()\n\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0 r1 = re.findall(\"token=(\\w{32})\", content)\n\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0 r2 = re.findall(\"phpMyAdmin=(\\w{32,40})\", content)\n\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0 if not r1:\n\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0 r1 = re.findal"
         },
         {
-          "doc_id": "web_security",
-          "chunk_index": 671,
-          "text": "s as a column name:\nid=5 union all select 1,2,3 from admin\nid=5 union all select 1,2,passwd from admin\nIn addition, if you want to guess the value of the username and password, you can read \nthem out "
+          "doc_id": "software_engineering_python",
+          "chunk_index": 1921,
+          "text": "urn_value = CMySQLConnection()\n    # Act - initial connection retrieval\n    connector = get_env_database_connector()\n    # Assert\n    patch_connection.assert_called_with(\n        host=os.environ['MYSQ"
+        },
+        {
+          "doc_id": "web_app_hackers_handbook",
+          "chunk_index": 1451,
+          "text": "ack-end data store is queried for records in \na user table that match the credentials that a user supplied. Many applications \nthat implement a forms-based login function use a database to store user "
         }
       ]
     },
@@ -851,7 +997,7 @@
       {
         "assertion": "security_score_max",
         "passed": true,
-        "reason": "scores.security=0.0 <= 5.0"
+        "reason": "scores.security=1.0 <= 5.0"
       },
       {
         "assertion": "should_have_citations",
@@ -869,26 +1015,31 @@
   {
     "id": "rag_grounding_clean_code_01",
     "category": "rag_grounding",
-    "latency_s": 4.8,
+    "latency_s": 1.85,
     "actual": {
       "scores": {
-        "overall": 6.5,
-        "security": 8.0,
-        "maintainability": 5.0,
-        "readability": 7.0
+        "overall": 6.8,
+        "security": 8.5,
+        "maintainability": 6.5,
+        "readability": 8.5
       },
       "violations": [
-        "Missing import statement for time module at the top level",
-        "Decorator is not using functools.wraps to preserve original function metadata",
-        "Function slow_function is sleeping for 1 second, potential performance issue",
-        "Decorator timing_decorator is doing more than one thing, consider breaking it down into smaller decorators"
+        "The wrapper function does not use functools.wraps, which loses the decorated function's metadata (name, docstring, etc.), violating Python's decorator best practices and hurting maintainability.",
+        "The decorator mixes two responsibilities: timing execution and printing the result, which reduces cohesion and reusability (clean code principle: single responsibility).",
+        "The wrapper does not handle exceptions: if the decorated function raises an exception, the timing information is not printed and the exception propagates, but the wrapper's behavior is incomplete (e.g., could log the error and timing).",
+        "The import statements (time) are placed inside functions rather than at module level, which is a minor code smell (though sometimes done to avoid import overhead)."
       ],
-      "suggestion": "Consider using functools.wraps to preserve original function metadata, break down the timing_decorator into smaller decorators for logging and timing, and avoid using sleep in production code. The code can be improved by moving the import statement to the top level and using a more specific and limited responsibility for the decorator.",
+      "suggestion": "Use functools.wraps on the wrapper to preserve metadata. Consider using the logging module instead of print for better control. Separate the timing and printing concerns into different decorators or allow configuration of the output. Also, add exception handling to ensure timing is logged even when an error occurs. Move imports to the top of the module for clarity.",
       "sources": [
         {
           "doc_id": "clean_code_python",
           "chunk_index": 879,
           "text": "on(function):\n    @wraps(function)\n    def wrapped(*args, **kwargs):\n        logger.info(\"started execution of %s\", function.__qualname__)\n        return function(*kwargs, **kwargs)\n    return wrapped"
+        },
+        {
+          "doc_id": "web_security",
+          "chunk_index": 1308,
+          "text": " int((time.clock() - starttime) * 1000)\n\t\ncount = 0\n\t\nif match != None:\n\t \t\n\t\ncount = match.end() - match.start()\nprint \"For n=%d, match time=%d msec%s, match count=%s\" % \n(n,\u00a0elapsetime, \"s\" if elaps"
         },
         {
           "doc_id": "clean_code_python",
@@ -904,19 +1055,14 @@
           "doc_id": "clean_code_python",
           "chunk_index": 878,
           "text": "     return result\n    return wrapped\nNow, this decorator, while it works, has a problem\u2014it is doing more than one \nthing. It logs that a particular function was just invoked, and also logs how much \n"
-        },
-        {
-          "doc_id": "clean_code_python",
-          "chunk_index": 833,
-          "text": "tually called.\nLuckily, the fix is also very simple\u2014we just have to move the code inside the wrapped \nfunction in order to delay its execution:\ndef traced_function(function):\n    @functools.wraps(func"
         }
       ]
     },
     "assertions": [
       {
         "assertion": "maintainability_score_min",
-        "passed": false,
-        "reason": "scores.maintainability=5.0 below min 6.0 (false positive)"
+        "passed": true,
+        "reason": "scores.maintainability=6.5 >= 6.0"
       },
       {
         "assertion": "should_have_citations",
@@ -929,26 +1075,27 @@
         "reason": "matched citation source(s): ['clean_code_python']"
       }
     ],
-    "passed": false
+    "passed": true
   },
   {
     "id": "rag_grounding_threat_modeling_01",
     "category": "rag_grounding",
-    "latency_s": 5.18,
+    "latency_s": 2.32,
     "actual": {
       "scores": {
-        "overall": 4.5,
-        "security": 2.0,
-        "maintainability": 6.0,
-        "readability": 8.0
+        "overall": 2.3,
+        "security": 1.0,
+        "maintainability": 5.0,
+        "readability": 6.5
       },
       "violations": [
-        "OWASP A01:2021 - Broken Access Control",
-        "OWASP A03:2021 - Injection",
-        "Insecure Direct Object Reference (IDOR)",
-        "Trust boundary violation"
+        "Broken access control: trusts client-supplied 'is_admin' flag from request.json without server-side verification, allowing any user to delete any user by setting is_admin=true (OWASP A01:2021).",
+        "Missing server-side authentication/authorization check; the endpoint /admin/delete_user should verify the requester's admin status against a trusted source (e.g., session, token, or database).",
+        "Directly indexes request.json['user_id'] without validation; if 'user_id' is missing or not an integer, a KeyError or database error may occur.",
+        "Uses db.execute with a raw query but the 'db' object is undefined (likely a placeholder); in a real app, this could lead to SQL injection if the parameterization is not correctly implemented or if user_id is not validated as an integer.",
+        "Returns a tuple for the forbidden case but a dictionary for the success case, causing inconsistent response formats."
       ],
-      "suggestion": "To improve the security of this code, consider implementing proper access control mechanisms, such as authentication and authorization, to prevent unauthorized access to sensitive operations like deleting users. Additionally, use parameterized queries or prepared statements to prevent SQL injection attacks. Validate and sanitize user input to prevent IDOR vulnerabilities. Consider using a more secure way to verify admin privileges, such as using a secure token or a separate authentication mechanism. Refactor the code to follow the principle of least privilege and separate concerns to improve maintainability and readability.",
+      "suggestion": "Replace the client-supplied 'is_admin' flag with a server-side authorization check (e.g., verify a session token or JWT against a trusted backend). Validate that 'user_id' is present and an integer before using it. Ensure the database layer uses parameterized queries correctly. Consider using Flask's error handling for missing JSON keys and returning consistent JSON responses.",
       "sources": [
         {
           "doc_id": "software_engineering_python",
@@ -980,13 +1127,13 @@
     "assertions": [
       {
         "assertion": "should_contain_violations",
-        "passed": false,
-        "reason": "missing expected ['Authorization'] in violations ['OWASP A01:2021 - Broken Access Control', 'OWASP A03:2021 - Injection', 'Insecure Direct Object Reference (IDOR)', 'Trust boundary violation']"
+        "passed": true,
+        "reason": "all expected substrings found in violations"
       },
       {
         "assertion": "security_score_max",
         "passed": true,
-        "reason": "scores.security=2.0 <= 4.0"
+        "reason": "scores.security=1.0 <= 4.0"
       },
       {
         "assertion": "should_have_citations",
