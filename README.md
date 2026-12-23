@@ -12,7 +12,7 @@ The system accepts Python code snippets and returns structured feedback on secur
 
 - FastAPI backend with `/health`, `/analyze`, `/agent`, and `/audit` endpoints
 - Static frontend pages served from the API root, `/analyze`, and `/agent`
-- RAG pipeline using Together.ai embeddings and PostgreSQL + pgvector
+- RAG pipeline using local multilingual-e5-large-instruct embeddings and PostgreSQL + pgvector
 - 20,875 stored embeddings from 8 security and software-engineering references
 - LLM-based structured code review using Llama 3.3 70B via Together.ai
 - LangGraph ReAct agent using local Ollama/Qwen for tool-assisted review
@@ -111,7 +111,7 @@ FastAPI application
 | API | FastAPI, Uvicorn, async Python |
 | Data | PostgreSQL, SQLAlchemy async, pgvector |
 | Cache | Redis |
-| RAG embeddings | Together.ai `intfloat/multilingual-e5-large-instruct` |
+| RAG embeddings | Local `intfloat/multilingual-e5-large-instruct` |
 | LLM review | Together.ai `meta-llama/Llama-3.3-70B-Instruct-Turbo` |
 | Agent | LangGraph ReAct agent, LangChain, Ollama (`OLLAMA_MODEL`, default `insightai-code`) |
 | Validation | Pydantic v2 |
