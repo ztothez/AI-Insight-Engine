@@ -25,12 +25,12 @@ The system accepts Python code snippets and returns structured feedback on secur
 - Admin endpoint for blocked-input audit log access
 - Structured JSON logging
 - Evaluation scripts for repeatable quality checks
-- GitHub Actions CI/CD pipeline: run `pytest` on push/PR, trigger Render deployment after green tests, run smoke tests after deploy
+- GitHub Actions CI/CD pipeline: run `pytest` on push and pull requests to `main`
 
 **Still intentionally marked as demo / portfolio project**
 
 - Long-term agent memory (persisted per user) not yet implemented
-- Currently run locally via Docker Compose (no longer hosted on Render)
+- Currently run locally via Docker Compose (not hosted)
 
 ## What the project does
 
@@ -117,7 +117,7 @@ FastAPI application
 | Validation | Pydantic v2 |
 | Rate limiting | SlowAPI |
 | Testing / evals | pytest, custom eval runner |
-| Deployment | Docker, Render deploy hook, GitHub Actions |
+| Deployment | Docker Compose (local), GitHub Actions CI |
 
 ## Knowledge base
 
@@ -301,8 +301,6 @@ scripts/eval_results.json
 
 ```bash
 python scripts/smoke_test.py http://localhost:8000
-# or against the live deployment:
-python scripts/smoke_test.py https://your-render-url.onrender.com
 ```
 
 ## CI/CD
@@ -323,46 +321,17 @@ Install Python dependencies
         |
         v
 Run pytest
-        |
-        v
-If push to main and tests pass: trigger Render deploy hook
-        |
-        v
-Wait 60 seconds for Render to boot
-        |
-        v
-Run smoke tests against live deployment
 ```
-
-Required GitHub Actions secrets:
-
-```text
-RENDER_DEPLOY_HOOK_URL
-RENDER_URL
-```
-
-Recommended Render setting:
-
-```text
-Auto Deploy: Off
-```
-
-This avoids deploying before tests pass. GitHub Actions becomes the deployment gate.
 
 ## Deployment notes
 
-For Render:
+> **Hosting status:** The project is run locally via Docker Compose and is not currently hosted. The CI workflow only runs tests; there is no deploy step.
 
 - Runtime: Docker
 - Exposed port: `8000`
 - Start command is already defined in the Dockerfile
-- Add environment variables from `.env.example` as Render environment variables
-- Add managed PostgreSQL with pgvector support or connect to an external Postgres instance with pgvector
-- Add Redis if response caching should be enabled
-- Store the Render deploy hook in GitHub Actions as `RENDER_DEPLOY_HOOK_URL`
-- Store the live Render URL in GitHub Actions as `RENDER_URL`
-
-> **Hosting status:** The project is currently run locally via Docker Compose and is no longer hosted on Render. The CI workflow retains optional Render deploy-hook support if re-deployed.
+- Copy `.env.example` to `.env` and fill in the values
+- PostgreSQL with pgvector is required; Redis is optional and enables response caching
 
 ## Design decisions
 
@@ -421,7 +390,7 @@ Code snippets may contain personal data the user did not intend to share, such a
 - [x] Add access controls around blocked-input audit logs
 - [x] Use EU-hosted inference for EU production deployments, or document transfer safeguards
 - [x] Add structured logging and monitoring
-- [x] Add deployment smoke tests after Render deploy
+- [x] Add smoke tests (`scripts/smoke_test.py`)
 - [x] Expand eval coverage beyond the current security cases
 
 ### Before production deployment
