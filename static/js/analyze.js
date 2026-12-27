@@ -47,10 +47,10 @@ function updateAnalyzeButton() {
 function renderBulletChart(label, value) {
   const pct = Math.min(100, Math.max(0, (value / 10) * 100));
   return `
-    <div class="bullet-chart" role="img" aria-label="${label} score ${value} out of 10">
+    <div class="bullet-chart" role="img" aria-label="${label} score ${formatScore(value)} out of 10"
       <div class="bullet-chart-header">
         <span class="bullet-chart-label">${escapeHtml(label)}</span>
-        <span class="bullet-chart-value">${value.toFixed(1)}</span>
+        <span class="bullet-chart-value">${formatScore(value)}</span>
       </div>
       <div class="bullet-track">
         <div class="bullet-zones" aria-hidden="true">
@@ -143,13 +143,15 @@ function renderLoading(step) {
   `;
 }
 
-
+function formatScore(value) {
+  return value === null ? 'N/A' : value.toFixed(1);
+}
 
 function renderScores(scores) {
 const safeScore = (value) =>
   Number.isFinite(value)
     ? Math.min(10, Math.max(0, value))
-    : 0;
+    : null;
 
 const entries = [
   ['overall', safeScore(scores.overall)],
@@ -162,7 +164,7 @@ const entries = [
   const tableRows = entries
     .map(
       ([k, v]) =>
-        `<tr><th scope="row">${escapeHtml(k)}</th><td>${v.toFixed(1)} / 10</td></tr>`
+        `<tr><th scope="row">${escapeHtml(k)}</th><td>${formatScore(v)} / 10</td></tr>`
     )
     .join('');
 
