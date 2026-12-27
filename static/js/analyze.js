@@ -143,13 +143,20 @@ function renderLoading(step) {
   `;
 }
 
+
+
 function renderScores(scores) {
-  const entries = [
-    ['overall', scores.overall],
-    ['security', scores.security],
-    ['maintainability', scores.maintainability],
-    ['readability', scores.readability],
-  ];
+const safeScore = (value) =>
+  Number.isFinite(value)
+    ? Math.min(10, Math.max(0, value))
+    : 0;
+
+const entries = [
+  ['overall', safeScore(scores.overall)],
+  ['security', safeScore(scores.security)],
+  ['maintainability', safeScore(scores.maintainability)],
+  ['readability', safeScore(scores.readability)],
+];
 
   const charts = entries.map(([k, v]) => renderBulletChart(k, v)).join('');
   const tableRows = entries
@@ -259,7 +266,7 @@ function renderSources(sources) {
       (src, i) => `
       <div class="accordion-item">
         <button type="button" class="accordion-trigger" aria-expanded="false" aria-controls="source-${i}" data-accordion="source-${i}">
-          <span><span class="badge badge-neutral">${escapeHtml(src.doc_id)}</span> chunk ${src.chunk_index}</span>
+          <span><span class="badge badge-neutral">${escapeHtml(src.doc_id)}</span> chunk ${Number.isSafeInteger(src.chunk_index) && src.chunk_index >= 0 ? src.chunk_index : 'N/A'}</span>
           ${icons.chevronDown}
         </button>
         <div class="accordion-panel" id="source-${i}">
