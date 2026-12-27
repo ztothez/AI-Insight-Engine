@@ -86,7 +86,12 @@ async def ingest_document(text: str, doc_id: str, db: AsyncSession) -> list[Code
         embeddings.append(embedding)
     return embeddings
 
-async def retrieve(query: str, db: AsyncSession, top_k: int = 5) -> list[CodeEmbedding]:
+async def retrieve(
+    query: str,
+    db: AsyncSession,
+    top_k: int = 5,
+    diversify: bool = True,
+) -> list[CodeEmbedding]:
     # STEP 1: Embed the submitted code with E5 query instruction for cross-modal
     # code-to-prose retrieval across security, threat-modeling, and clean-code books.
     instruct_query = (
@@ -102,6 +107,8 @@ async def retrieve(query: str, db: AsyncSession, top_k: int = 5) -> list[CodeEmb
         .limit(top_k * 20)
     )
     candidates = result.scalars().all()
+    if not diversify:
+        return list(candidates[:top_k])
     selected: list[CodeEmbedding] = []
     seen_docs: set[str] = set()
     remainder: list[CodeEmbedding] = []

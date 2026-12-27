@@ -1,0 +1,119 @@
+{
+  "model": "intfloat/multilingual-e5-large-instruct",
+  "mode": "routed",
+  "corpus_rows": 20874,
+  "commit": "be07abef1003be93e59368a0ef18317364c9aa48",
+  "queries": 10,
+  "means": {
+    "recall@1": 0.0,
+    "hit@1": 0.0,
+    "recall@3": 0.025,
+    "hit@3": 0.1,
+    "recall@5": 0.025,
+    "hit@5": 0.1,
+    "rr": 0.05
+  },
+  "per_query": [
+    {
+      "id": "h001",
+      "recall@1": 0.0,
+      "hit@1": 0.0,
+      "recall@3": 0.0,
+      "hit@3": 0.0,
+      "recall@5": 0.0,
+      "hit@5": 0.0,
+      "rr": 0.0
+    },
+    {
+      "id": "h002",
+      "recall@1": 0.0,
+      "hit@1": 0.0,
+      "recall@3": 0.0,
+      "hit@3": 0.0,
+      "recall@5": 0.0,
+      "hit@5": 0.0,
+      "rr": 0.0
+    },
+    {
+      "id": "h003",
+      "recall@1": 0.0,
+      "hit@1": 0.0,
+      "recall@3": 0.0,
+      "hit@3": 0.0,
+      "recall@5": 0.0,
+      "hit@5": 0.0,
+      "rr": 0.0
+    },
+    {
+      "id": "h004",
+      "recall@1": 0.0,
+      "hit@1": 0.0,
+      "recall@3": 0.0,
+      "hit@3": 0.0,
+      "recall@5": 0.0,
+      "hit@5": 0.0,
+      "rr": 0.0
+    },
+    {
+      "id": "h005",
+      "recall@1": 0.0,
+      "hit@1": 0.0,
+      "recall@3": 0.0,
+      "hit@3": 0.0,
+      "recall@5": 0.0,
+      "hit@5": 0.0,
+      "rr": 0.0
+    },
+    {
+      "id": "h006",
+      "recall@1": 0.0,
+      "hit@1": 0.0,
+      "recall@3": 0.0,
+      "hit@3": 0.0,
+      "recall@5": 0.0,
+      "hit@5": 0.0,
+      "rr": 0.0
+    },
+    {
+      "id": "h007",
+      "recall@1": 0.0,
+      "hit@1": 0.0,
+      "recall@3": 0.0,
+      "hit@3": 0.0,
+      "recall@5": 0.0,
+      "hit@5": 0.0,
+      "rr": 0.0
+    },
+    {
+      "id": "h008",
+      "recall@1": 0.0,
+      "hit@1": 0.0,
+      "recall@3": 0.0,
+      "hit@3": 0.0,
+      "recall@5": 0.0,
+      "hit@5": 0.0,
+      "rr": 0.0
+    },
+    {
+      "id": "h009",
+      "recall@1": 0.0,
+      "hit@1": 0.0,
+      "recall@3": 0.0,
+      "hit@3": 0.0,
+      "recall@5": 0.0,
+      "hit@5": 0.0,
+      "rr": 0.0
+    },
+    {
+      "id": "h010",
+      "recall@1": 0.0,
+      "hit@1": 0.0,
+      "recall@3": 0.25,
+      "hit@3": 1.0,
+      "recall@5": 0.25,
+      "hit@5": 1.0,
+      "rr": 0.5
+    }
+  ],
+  "prompt_version": "v2-question"
+}

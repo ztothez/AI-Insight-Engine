@@ -1,0 +1,24 @@
+{"id": "d01", "query": "How do you prevent SQL injection when building database queries from user input?"}
+{"id": "d02", "query": "What is the STRIDE model in threat modeling and how are threats categorized?"}
+{"id": "d03", "query": "Why should functions stay small with a single responsibility in clean Python code?"}
+{"id": "d04", "query": "How does Cross-Site Request Forgery work and how do anti-CSRF tokens stop it?"}
+{"id": "d05", "query": "How should security requirements and threat modeling fit into an agile sprint?"}
+{"id": "d06", "query": "def find_account(cursor, email):\n    sql = f\"SELECT id, role FROM accounts WHERE email = '{email}'\"\n    cursor.execute(sql)\n    return cursor.fetchone()\n"}
+{"id": "d07", "query": "import subprocess\n\ndef ping_host(host):\n    return subprocess.check_output(f\"ping -c 1 {host}\", shell=True)\n"}
+{"id": "d08", "query": "def load_config(path):\n    try:\n        return json.load(open(path))\n    except:\n        return {}\n"}
+{"id": "d09", "query": "import hashlib\n\ndef hash_password(password):\n    return hashlib.md5(password.encode()).hexdigest()\n"}
+{"id": "d10", "query": "def add_item(item, cart=[]):\n    cart.append(item)\n    return cart\n"}
+{"id": "d11", "query": "How do you prevent OS command injection when running system commands with user input?"}
+{"id": "d12", "query": "Why is catching every exception with a bare except bad practice, and how should errors be handled?"}
+{"id": "d13", "query": "How should passwords be stored securely and why is MD5 not enough?"}
+{"id": "d14", "query": "Why are mutable default arguments in Python functions dangerous?"}
+{"id": "d15", "query": "function showBio(el, bio) {\n  el.innerHTML = \"<p>\" + bio + \"</p>\";\n}\n"}
+{"id": "d16", "query": "API_KEY = \"sk-live-98432abcf91204812093\"\n\ndef fetch_billing(url):\n    return requests.get(url, headers={\"Authorization\": f\"Bearer {API_KEY}\"})\n"}
+{"id": "d17", "query": "def calculate(expr):\n    return eval(expr)\n"}
+{"id": "d18", "query": "import random\n\ndef make_reset_token():\n    return \"\".join(random.choice(\"abcdef0123456789\") for _ in range(16))\n"}
+{"id": "d19", "query": "def get_invoice(request, invoice_id):\n    return db.query(Invoice).filter_by(id=invoice_id).first()\n"}
+{"id": "d20", "query": "How do you prevent Cross-Site Scripting (XSS) when inserting untrusted user input into HTML?"}
+{"id": "d21", "query": "Why should secrets and API keys never be hardcoded in source code, and how should credentials be managed?"}
+{"id": "d22", "query": "Why is calling eval on untrusted user input dangerous and how do you avoid code injection?"}
+{"id": "d23", "query": "Why is a standard pseudo-random number generator unsafe for session or password-reset tokens?"}
+{"id": "d24", "query": "How do you prevent insecure direct object references and broken access control when fetching records by ID?"}
