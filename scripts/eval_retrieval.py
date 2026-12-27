@@ -27,7 +27,7 @@ async def evaluate_query(row, db) -> dict:
     return scores
 
 
-async def main():
+async def main(output: Path = OUTPUT):
     rows = [json.loads(l) for l in HELDOUT.read_text().splitlines() if l.strip()]
     async with async_session() as db:
         corpus = await db.scalar(select(func.count()).select_from(CodeEmbedding))
@@ -47,9 +47,11 @@ async def main():
         "means": means,
         "per_query": per_query,
     }
-    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-    OUTPUT.write_text(json.dumps(report, indent=2) + "\n")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps(means, indent=2))
+    return means
 
 
-asyncio.run(main())
+if __name__ == "__main__":
+    asyncio.run(main())

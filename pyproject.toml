@@ -6,3 +6,5 @@ line-length = 88
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
+
+markers = ["retrieval_benchmark: needs the populated pgvector database"]
