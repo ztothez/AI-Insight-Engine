@@ -13,7 +13,7 @@ The system accepts Python code snippets and returns structured feedback on secur
 - FastAPI backend with `/health`, `/analyze`, `/agent`, and `/audit` endpoints
 - Static frontend pages served from the API root, `/analyze`, and `/agent`
 - RAG pipeline using local multilingual-e5-large-instruct embeddings and PostgreSQL + pgvector
-- 20,875 stored embeddings from 8 security and software-engineering references
+- 20,874 stored embeddings from 8 security and software-engineering references
 - LLM-based structured code review using Llama 3.3 70B via Together.ai
 - LangGraph ReAct agent using local Ollama/Qwen for tool-assisted review
 - Redis response caching for repeated `/analyze` requests
@@ -121,7 +121,7 @@ FastAPI application
 
 ## Knowledge base
 
-The RAG layer is built from 20,875 embeddings generated from 8 security and software-engineering references:
+The RAG layer is built from 20,874 embeddings generated from 8 security and software-engineering references:
 
 - Clean Code in Python
 - Secure Coding Principles and Practices
